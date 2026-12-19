@@ -11,6 +11,14 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
+# A BLIVRE cola no texto do NT, como nota da fonte, a referência da citação do AT: "… eu sou
+# santo. Levítico 11:44-45", "Gênesis 22:18; 26:4", "Êxodo 21:17, Levítico 20:9" e, no fim,
+# às vezes sem o livro ("recebe. 3:11-12"). Só a forma C:V casa: a MS cita "Gn. 12,1", que fica.
+_LIVRO_NOTA = (
+    r"(?:[1-3] ?)?[A-ZÁÉÍÓÚÂÊÔ][a-záéíóúâêôãõçà]+(?: d[aeo]s? [A-ZÁÉÍÓÚ][a-záéíóúâêôãõç]+)?"
+)
+_CV_NOTA = r"\d+:\d+(?:[-–]\d+)?(?:, ?\d+(?![\d:])(?:[-–]\d+)?)*"
+
 # (nome, padrão, substituição) — aplicadas em ordem.
 _REGRAS: tuple[tuple[str, re.Pattern[str], str], ...] = (
     ("ver_nota", re.compile(r"\s*\(\s*ver\s+nota\s*\)?", re.IGNORECASE), ""),
@@ -20,6 +28,17 @@ _REGRAS: tuple[tuple[str, re.Pattern[str], str], ...] = (
     ("sublinhado", re.compile(r"_"), " "),
     ("asterisco", re.compile(r"\*"), ""),
     ("registrado", re.compile("®"), ""),
+    # antes da nota_numerica_final, que cortaria só o número ("Levítico 19:" no fim)
+    (
+        "referencia_citacao",
+        re.compile(rf"\s*{_LIVRO_NOTA} {_CV_NOTA}(?:\s*[;,]\s*(?:{_LIVRO_NOTA} )?{_CV_NOTA})*"),
+        "",
+    ),
+    (
+        "referencia_citacao_solta",
+        re.compile(rf"(?<=[.;:!?'’”\"])\s*{_CV_NOTA}(?:\s*[;,]\s*{_CV_NOTA})*\s*$"),
+        "",
+    ),
     ("nota_numerica_final", re.compile(r"(?<=[.;:!?])\d{1,2}\s*$"), ""),
     ("aspas_simples_tipograficas", re.compile("[‘’‚‛´`]"), "'"),
     ("aspas_duplas_tipograficas", re.compile("[“”„‟]"), '"'),

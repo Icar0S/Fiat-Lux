@@ -19,10 +19,33 @@ from fiat_lux.biblia.limpeza import Limpador, separar_titulo_salmo
         ("“Tu és” ‘meu’", "\"Tu és\" 'meu'"),
         ("palavra ,  dita", "palavra, dita"),
         ("De Davide.1", "De Davide."),
+        # referência da citação do AT colada pela BLIVRE no texto do NT
+        ("porque eu sou santo. Levítico 11:44-45", "porque eu sou santo."),
+        (
+            "'Endireitai o caminho do Senhor', Isaías 40:3 como disse o profeta Isaías\".",
+            "'Endireitai o caminho do Senhor', como disse o profeta Isaías\".",
+        ),
+        ("todas as famílias da terra’. Gênesis 22:18; 26:4", "todas as famílias da terra'."),
+        ("seja morto'. Êxodo 21:17, Levítico 20:9", "seja morto'."),
+        ("permanece para sempre. Isaías 40:6,8", "permanece para sempre."),
+        (
+            "“Cri, e por isso falei”, Salmos 116:10 nós também",
+            '"Cri, e por isso falei", nós também',
+        ),
+        ("eu lhe serei Pai. 2 Samuel 7:14; 1 Crônicas 17:13", "eu lhe serei Pai."),
+        ("açoita a todo filho a quem recebe. 3:11-12", "açoita a todo filho a quem recebe."),
+        # números que não são a nota ficam
+        ("No ano doze, ao terceiro dia: 4 homens", "No ano doze, ao terceiro dia: 4 homens"),
     ],
 )
 def test_regras(bruto, limpo):
     assert Limpador().limpar(bruto).texto == limpo
+
+
+def test_referencia_citacao_conta_cada_nota():
+    lim = Limpador()
+    lim.limpar("a boca”; Deuteronômio 25:4 e: “o trabalhador é digno”. Lucas 10:7; Levítico 19:13")
+    assert lim.contadores["referencia_citacao"] == 2
 
 
 def test_contadores_e_marcador_hebraico():
