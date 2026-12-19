@@ -121,6 +121,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 - **Semanal atrasada para o domingo preparava a semana seguinte:** a de sábado, 12/12, rodou no
   domingo e saiu como a semana 51, e a semana 50 ficou sem mensagem. Agora vale o sábado da
   semana ISO do dia em que roda (de segunda a domingo), como no `--semana`.
+- **Diária atrasada para a madrugada pulava um dia:** a execução agendada que começava depois da
+  meia-noite preparava o dia em que rodava, e o anterior ficava sem mensagem (01/12 e 14/12/2026).
+  Agora a que começa antes das 06:40 é a reserva de ontem e prepara ontem, se faltou; com o
+  disparo externo no horário, ela também não adianta a Palavra de hoje para a madrugada.
 - **Execução repetida gerava tudo de novo:** a que achava o dia já entregue só descobria isso no
   fim, depois de ~10 min de servidor de LLM, e sobrescrevia em `saidas/` o texto entregue por um
   que ninguém recebeu (13/11 e 16/12, que voltaram ao texto entregue). Agora ela confere antes de

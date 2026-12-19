@@ -30,6 +30,9 @@ rodou no domingo, preparou a semana seguinte.
 - A execução que chega com o dia (ou a semana) já entregue a todos termina antes de gerar, em
   segundos, sem usar o servidor de LLM nem sobrescrever `saidas/`.
 - A semanal usa o sábado da semana ISO do dia em que roda: no domingo, o da véspera.
+- A diária agendada que começa antes das 06:40 é a reserva de ontem (3 das 35 começaram assim):
+  prepara ontem, se faltou, em vez de adiantar hoje para a madrugada. A conta fica no primeiro
+  passo do workflow, para valer a hora em que a execução começou.
 - As actions passaram para `actions/checkout@v7`, `astral-sh/setup-uv@v7` e `actions/cache@v6`
   (Node 24), e o Dependabot junta as próximas atualizações das actions num PR só. A fixação por
   SHA continua pendente.

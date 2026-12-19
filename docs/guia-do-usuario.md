@@ -654,7 +654,9 @@ entre novembro e dezembro de 2026, a Palavra do Dia agendada para 06:40 começou
 22 horas depois (o e-mail chegava à tarde ou à noite) e, quando o atraso passou da meia-noite, o
 dia ficou sem mensagem (01/12 e 14/12). Para o e-mail chegar de manhã, dispare os workflows de
 fora, como abaixo. O agendamento do GitHub continua como reserva: quando chega com o dia já
-entregue, termina em cerca de um minuto, sem gerar nada.
+entregue, termina em cerca de um minuto, sem gerar nada. Quando começa de madrugada, antes das
+06:40, ele é a reserva de ontem (aviso `reserva de ontem` na execução): prepara ontem, se faltou,
+em vez de adiantar a Palavra de hoje.
 
 ### Na hora certa: disparo externo
 
