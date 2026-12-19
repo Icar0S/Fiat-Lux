@@ -85,7 +85,9 @@ preferências.
 2. Lista cifrada, rótulos com chave, perfil no `EMAIL_DESTINATARIOS` e várias mensagens por
    execução.
 3. Inscrição por e-mail (`inscricoes.yml`), rodapé, `List-Unsubscribe` e teto.
-4. Site no GitHub Pages e página de privacidade.
+4. Site no GitHub Pages e página de privacidade. *Adiantada: a homepage, com a seção de
+   privacidade, entrou em 2026-12-19; até as fases 2 e 3, as inscrições que ela gera são
+   incluídas à mão.*
 5. Abertura gradual.
 
 ## Implementação da fase 1

@@ -73,6 +73,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ### Adicionado
 
+- **Homepage no GitHub Pages** (`site/index.html`, workflow `pages.yml`;
+  [ADR-013](docs/adr/013-inscricao-publica-e-perfis.md), fase 4): explica o projeto e tem o
+  formulário de inscrição, com o e-mail, o perfil (católico, evangélico ou ecumênico) e o
+  consentimento. O botão abre um e-mail pronto (`INSCREVER <perfil>`) para o endereço que envia
+  a Palavra e mostra o endereço e o assunto para copiar. Os perfis evangélico e ecumênico
+  aparecem como "em revisão". Até a fase 3, as inscrições chegam à caixa de entrada e entram à
+  mão no `EMAIL_DESTINATARIOS`. O workflow só publica quando `site/` muda; antes da primeira
+  vez, ative em Settings → Pages → Source: GitHub Actions.
 - **Texto adequado a cada perfil** ([ADR-013](docs/adr/013-inscricao-publica-e-perfis.md), fase
   1). No evangélico e no ecumênico:
   - A redação e os extras da semana recebem as instruções do perfil (`instrucoes` em
