@@ -107,6 +107,18 @@ def test_frase_offline_usa_categorias_e_nunca_manchetes():
     assert "Mt 25,14-30" in out["perguntas"][0]
 
 
+def test_semana_do_agendamento_atrasado_para_o_domingo():
+    """O agendamento de sábado, 12/12/2026, só rodou no domingo, 13/12, e preparou a semana 51
+    (sábado 19/12) no lugar da 50. O domingo agora fica com o sábado da véspera."""
+    from fiat_lux.orquestracao.semanal import _sabado, sabado_da_semana
+
+    sabado = dt.date(2026, 12, 12)
+    assert sabado_da_semana("2026-W50") == sabado
+    for d in (dt.date(2026, 12, 7), dt.date(2026, 12, 9), sabado, dt.date(2026, 12, 13)):
+        assert _sabado(d) == sabado, d  # de segunda a domingo: a semana 50
+    assert _sabado(dt.date(2026, 12, 14)) == dt.date(2026, 12, 19)  # segunda: a semana 51
+
+
 def test_template_semanal_listas_em_linhas_proprias():
     md = renderizar(
         "semanal.md.j2",

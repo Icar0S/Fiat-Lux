@@ -22,7 +22,14 @@ _STATUS = {
     "enviada": "enviada",
     "fallback": "contingência · Evangelho do dia + oração",
     "falhou": "falhou",
+    "ja_enviada": "já entregue · nada a fazer",
 }
+
+
+def ja_entregue(o_que: str) -> None:
+    """A execução repetida: a mensagem já foi entregue a todos, e nada foi gerado de novo."""
+    v.ok(f"{o_que} já entregue a todos os destinatários: nada a fazer (idempotência)")
+    v.dica("para gerar de novo sem enviar, use --dry-run (ou --sem-envio, que arquiva em saidas/)")
 
 
 def _relativo(caminho: Path | None) -> str:
@@ -90,9 +97,10 @@ def diaria(
     """Gera (e entrega) a Palavra do Dia."""
     from fiat_lux.config import obter_settings
     from fiat_lux.logs import logs_detalhados, so_erros_no_console
-    from fiat_lux.orquestracao.diaria import OpcoesDiaria, executar
+    from fiat_lux.orquestracao.diaria import JA_ENTREGUE, OpcoesDiaria, executar
 
     s = obter_settings()
+    dia = _data(data)
     # o andamento e o resultado dizem o que importa; com --verboso ou --json-logs, valem os logs
     with (
         so_erros_no_console(),
@@ -101,7 +109,7 @@ def diaria(
     ):
         r = executar(
             OpcoesDiaria(
-                data=_data(data),
+                data=dia,
                 perfil=perfil or s.geral.perfil_padrao,
                 dry_run=dry_run,
                 sem_envio=sem_envio,
@@ -113,6 +121,9 @@ def diaria(
             ),
             s,
         )
+    if r.status == JA_ENTREGUE:
+        ja_entregue(f"Palavra do Dia de {dia:%d/%m/%Y}")
+        return
     anunciar(r.status, andamento.decorrido)
     imprimir_resultado_diaria(r, mostrar)
     if r.status == "falhou":
@@ -122,7 +133,7 @@ def diaria(
 @app.command()
 def semanal(
     semana: str = typer.Option(
-        None, "--semana", help="AAAA-Wnn (padrão: a que termina no próximo domingo)."
+        None, "--semana", help="AAAA-Wnn (padrão: a de hoje, de segunda a domingo)."
     ),
     perfil: str = typer.Option(None, "--perfil"),
     dry_run: bool = typer.Option(False, "--dry-run"),
@@ -133,6 +144,7 @@ def semanal(
     """Gera (e entrega) a Palavra da Semana (sábado à tarde, preparando o domingo)."""
     from fiat_lux.config import obter_settings
     from fiat_lux.logs import logs_detalhados, so_erros_no_console
+    from fiat_lux.orquestracao.diaria import JA_ENTREGUE
     from fiat_lux.orquestracao.semanal import OpcoesSemanal, executar, sabado_da_semana
 
     s = obter_settings()
@@ -154,6 +166,10 @@ def semanal(
             ),
             s,
         )
+    if r.status == JA_ENTREGUE:
+        ano, num, _ = ref.isocalendar()
+        ja_entregue(f"Palavra da Semana {num:02d}/{ano}")
+        return
     anunciar(r.status, andamento.decorrido, "Palavra da Semana")
     imprimir_resultado_diaria(r)  # a semanal tem o mesmo formato de resultado
     if r.status == "falhou":

@@ -32,14 +32,18 @@ from fiat_lux.llm.cliente import Contabilidade, ErroLLM, Pedido, chamar, motivo_
 from fiat_lux.llm.esquemas import ExtrasSemana
 from fiat_lux.llm.offline import embutir
 from fiat_lux.llm.prompts import carregar
+from fiat_lux.logs import log
 from fiat_lux.noticias.classificacao import sanear
 from fiat_lux.orquestracao.diaria import (
+    JA_ENTREGUE,
     ResultadoDiaria,
     aviso_de_falha,
     cliente_llm,
     entregar,
     fechar_recursos,
+    ja_entregue,
     registrar_bloqueio,
+    resumo_da_falha,
 )
 from fiat_lux.orquestracao.nucleo import Rastreio, Recursos, VerificacaoReprovada, gerar_palavra
 from fiat_lux.pastoral import Neutralidade, Perfil, neutralidade, taxonomia, tempos_liturgicos
@@ -123,7 +127,13 @@ def sabado_da_semana(semana_iso: str) -> dt.date:
 
 
 def _sabado(d: dt.date) -> dt.date:
-    return d + dt.timedelta(days=(5 - d.weekday()) % 7)
+    """O sábado da semana ISO de `d` (de segunda a domingo), como no `--semana AAAA-Wnn`.
+
+    O domingo fica com o sábado da véspera: o agendamento do sábado à tarde, quando o GitHub o
+    atrasa para o domingo, ainda prepara aquele domingo. Antes, "o próximo sábado" pulava para a
+    semana seguinte: a semana que passou ficava sem mensagem, e a seguinte recebia a dela uma
+    semana antes, o que ainda bloqueava (idempotência) a do sábado certo."""
+    return d + dt.timedelta(days=5 - d.weekday())
 
 
 def executar(
@@ -134,12 +144,16 @@ def executar(
     sabado = _sabado(op.data)
     domingo = sabado + dt.timedelta(days=1)
     res = ResultadoDiaria()
+    perfil = obter_perfil(op.perfil)
+    if not (op.dry_run or op.sem_envio) and ja_entregue(sabado, "semanal", perfil.nome, s, estado):
+        log().info("semanal_ja_entregue", data=sabado.isoformat(), perfil=perfil.nome)
+        res.status = JA_ENTREGUE
+        return res
     eid = estado.iniciar_execucao("semanal", sabado)
     inicio = time.perf_counter()
     contab = Contabilidade(
         estado.custo_mes(sabado.year, sabado.month), s.custos.custo_max_mensal_usd
     )
-    perfil = obter_perfil(op.perfil)
     llm = cliente_llm(s, op.provedor_llm, op.dry_run, res.avisos)
     res.llm = llm.nome
     rast = Rastreio(ouvinte=op.ao_mudar_etapa)
@@ -311,7 +325,12 @@ def executar(
         sabado, "semanal", perfil.nome, res, contab, s, estado, op.dry_run, op.sem_envio, None, foto
     )
     estado.terminar_execucao(
-        eid, res.status, time.perf_counter() - inicio, res.etapa_falha, None, res.custo
+        eid,
+        res.status,
+        time.perf_counter() - inicio,
+        res.etapa_falha,
+        resumo_da_falha(res, 3) if res.etapa_falha else None,
+        res.custo,
     )
     fechar_recursos(repo, buscador)
     return res

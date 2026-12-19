@@ -150,18 +150,43 @@ def cliente_llm(s: Settings, provedor: str | None, dry_run: bool, avisos: list[s
     return criar_cliente(s, escolha)
 
 
+JA_ENTREGUE = "ja_enviada"  # status da execução que achou a mensagem já entregue a todos
+
+
+def ja_entregue(
+    data: dt.date,
+    tipo: str,
+    perfil: str,
+    s: Settings,
+    estado: Estado,
+    destinatarios: list[str] | None = None,
+) -> bool:
+    """Todos os destinos já receberam a mensagem desta data (idempotência). Conferido antes de
+    gerar: a execução repetida (um agendamento que o GitHub atrasou, chegando depois de um
+    disparo manual, por exemplo) para aqui, sem ocupar o servidor de LLM por ~10 minutos e sem
+    sobrescrever em saidas/ o texto que foi entregue por outro que ninguém recebeu."""
+    alvos = destinatarios if destinatarios is not None else destinos(s)
+    return all(estado.ja_enviada(data, tipo, perfil, rotulo_destino(d)) for d in alvos)
+
+
 def executar(
     op: OpcoesDiaria, s: Settings | None = None, estado: Estado | None = None
 ) -> ResultadoDiaria:
     s = s or obter_settings()
     res = ResultadoDiaria()
     estado = estado or Estado.abrir()
+    perfil = obter_perfil(op.perfil)
+    if not (op.dry_run or op.sem_envio) and ja_entregue(
+        op.data, "diaria", perfil.nome, s, estado, op.destinatarios
+    ):
+        log().info("diaria_ja_entregue", data=op.data.isoformat(), perfil=perfil.nome)
+        res.status = JA_ENTREGUE
+        return res
     eid = estado.iniciar_execucao("diaria", op.data)
     inicio = time.perf_counter()
     contab = Contabilidade(
         estado.custo_mes(op.data.year, op.data.month), s.custos.custo_max_mensal_usd
     )
-    perfil = obter_perfil(op.perfil)
     llm = cliente_llm(s, op.provedor_llm, op.dry_run, res.avisos)
     res.llm = llm.nome
     rast = Rastreio(ouvinte=op.ao_mudar_etapa)

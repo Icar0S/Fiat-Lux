@@ -273,3 +273,62 @@ def test_falha_no_email_vira_aviso_e_contingencia_alerta_quem_envia(smtp_falso, 
     )
     alerta = [m for c in smtp_falso.conexoes for m in c.enviadas][-1]
     assert alerta["To"] == "eu@exemplo.com" and alerta["Subject"] == "Fiat Lux: alerta"
+
+
+def test_execucao_repetida_para_antes_de_gerar(smtp_falso, tmp_path):
+    """O agendamento que o GitHub atrasou, chegando com o dia (ou a semana) já entregue: termina
+    antes de gerar (sem LLM, sem notícias, sem sobrescrever saidas/) e sem abrir execução."""
+    from fiat_lux.estado import Estado
+    from fiat_lux.llm.cliente import Contabilidade
+    from fiat_lux.orquestracao import diaria, semanal
+    from fiat_lux.orquestracao.diaria import JA_ENTREGUE, ResultadoDiaria, entregar, ja_entregue
+
+    s = _settings_email(tmp_path)
+    estado = Estado(tmp_path / "e.sqlite")
+    dia, sabado = dt.date(2026, 12, 16), dt.date(2026, 12, 12)
+    entregar(
+        dia,
+        "diaria",
+        "catolico",
+        ResultadoDiaria(status="rascunho", markdown=MD),
+        Contabilidade(),
+        s,
+        estado,
+        False,
+        False,
+        ["maria@exemplo.com"],
+    )
+    # um só destinatário recebeu: a execução segue, para entregar ao outro
+    assert not ja_entregue(dia, "diaria", "catolico", s, estado)
+    entregar(
+        dia,
+        "diaria",
+        "catolico",
+        ResultadoDiaria(status="rascunho", markdown=MD),
+        Contabilidade(),
+        s,
+        estado,
+        False,
+        False,
+        None,
+    )
+    entregar(
+        sabado,
+        "semanal",
+        "catolico",
+        ResultadoDiaria(status="rascunho", markdown=MD),
+        Contabilidade(),
+        s,
+        estado,
+        False,
+        False,
+        None,
+    )
+    conexoes = len(smtp_falso.conexoes)
+
+    r = diaria.executar(diaria.OpcoesDiaria(data=dia), s, estado)
+    assert r.status == JA_ENTREGUE and r.markdown == "" and r.caminho is None
+    # domingo, 13/12: a semana de sábado, 12/12, que já foi entregue
+    r = semanal.executar(semanal.OpcoesSemanal(data=dt.date(2026, 12, 13)), s, estado)
+    assert r.status == JA_ENTREGUE
+    assert estado.execucoes() == [] and len(smtp_falso.conexoes) == conexoes
