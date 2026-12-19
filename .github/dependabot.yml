@@ -3,6 +3,11 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: weekly}
+    # um PR só para todas as actions: em PRs separados, as linhas vizinhas dos workflows
+    # (checkout, setup-uv, cache) entravam em conflito assim que o primeiro era aceito
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: pip
     directory: /
     schedule: {interval: weekly}
