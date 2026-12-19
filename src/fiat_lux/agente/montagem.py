@@ -13,6 +13,7 @@ from fiat_lux.agente.contexto import ContextoDoDia
 from fiat_lux.agente.selecao import Escolha
 from fiat_lux.biblia.modelos import TRADUCOES
 from fiat_lux.llm.esquemas import Redacao
+from fiat_lux.noticias.modelos import ESCOPOS, Medicao
 from fiat_lux.rag.busca import Candidato
 
 DIR_TEMPLATES = Path(__file__).resolve().parents[1] / "entrega" / "templates"
@@ -133,6 +134,19 @@ def atribuicao(traducoes: set[str]) -> str:
     return " · ".join(str(TRADUCOES[t].atribuicao or TRADUCOES[t].nome) for t in sorted(traducoes))
 
 
+def medidor_do_dia(medicoes: dict[str, Medicao]) -> dict[str, dict[str, str] | None] | None:
+    """O medidor da mensagem: os três escopos sempre presentes, com None no que não foi medido
+    (um RSS que falhou, por exemplo). O template usa StrictUndefined: sem a chave, o
+    `{% if medidor.regional %}` quebrava a montagem e a mensagem saía em contingência."""
+    escopos: dict[str, dict[str, str] | None] = {
+        e: {"indice": f"{m.indice:.0f}", "faixa": FAIXAS[m.faixa]}
+        if (m := medicoes.get(e))
+        else None
+        for e in ESCOPOS
+    }
+    return escopos if any(escopos.values()) else None
+
+
 def renderizar_diaria(
     ctx: ContextoDoDia, escolha: Escolha, redacao: Redacao, versao: str, regiao: str = "Ceará"
 ) -> str:
@@ -151,11 +165,7 @@ def renderizar_diaria(
             cor=(lit.cor.lower() if lit else ""),
             ciclo_dominical=lit.ciclo_dominical if lit else "",
             ciclo_ferial=lit.ciclo_ferial if lit else "",
-            medidor={
-                k: {"indice": f"{v.indice:.0f}", "faixa": FAIXAS[v.faixa]} for k, v in m.items()
-            }
-            if m
-            else None,
+            medidor=medidor_do_dia(m),
             calibrando=ctx.calibrando,
             regiao=regiao,
             olhar_sobre_o_dia=substituir(redacao.olhar_sobre_o_dia, escolha),

@@ -235,6 +235,32 @@ def test_data_extenso():
     assert data_extenso(dt.date(2026, 11, 8)) == "domingo, 8 de novembro de 2026"
 
 
+def test_medidor_sem_um_escopo_nao_derruba_a_montagem():
+    """Em 16/11, 03/12, 10/12 e 11/12/2026 o RSS de um escopo falhou (429), o template quebrou
+    em `medidor.regional` (StrictUndefined) e a mensagem, aprovada em V1–V8, saiu em fallback."""
+    from fiat_lux.agente.montagem import renderizar_diaria
+    from fiat_lux.noticias.modelos import Medicao
+
+    d = dt.date(2026, 12, 10)
+    e = Escolha(principal=cand(1), complementares=[cand(2, "JHN"), cand(3, "PSA")])
+
+    def montar(*escopos: str) -> str:
+        ctx = ContextoDoDia(data=d, liturgia=None, perfil=perfil("catolico"))
+        for i, esc in enumerate(escopos):
+            ctx.medicoes[esc] = Medicao(data=d, escopo=esc, indice=40 + i, faixa="atencao")
+        return renderizar_diaria(ctx, e, redacao_valida(), "0.1.0")
+
+    sem_regional = montar("mundial", "nacional")
+    assert "Mundo **40** (atenção) · Brasil **41** (atenção)" in sem_regional
+    assert "Ceará" not in sem_regional
+    assert "Brasil" not in montar("mundial", "regional") and "Ceará **41**" in montar(
+        "mundial", "regional"
+    )
+    # sem nenhum escopo medido (só o composto, ou nada), a frase de medidor indisponível
+    for md in (montar(), montar("composto")):
+        assert "*O medidor de notícias não pôde ser concluído hoje.*" in md
+
+
 # ------------------------------------------------------------------ LLM
 
 
