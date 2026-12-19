@@ -196,7 +196,9 @@ uv run fiatlux palavra diaria     # arquiva em saidas/AAAA/MM/ e envia por e-mai
 ```
 
 Cada dia é entregue uma vez por destinatário. Para agendar (GitHub Actions ou na sua máquina),
-veja o [guia do usuário](docs/guia-do-usuario.md#10-agendamento).
+veja o [guia do usuário](docs/guia-do-usuario.md#10-agendamento): no GitHub, o horário certo vem
+de um [disparo externo](docs/guia-do-usuario.md#na-hora-certa-disparo-externo), porque o
+agendamento do próprio GitHub chega com horas de atraso.
 
 ## Configuração
 

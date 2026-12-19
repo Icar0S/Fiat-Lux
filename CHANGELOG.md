@@ -6,6 +6,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ### Mudado
 
+- **Agendamento na hora certa por disparo externo:** de 13/11 a 18/12/2026, o agendamento do
+  GitHub começou a Palavra do Dia de 6 a 22 horas depois das 06:40 (34 de 35 execuções; mediana
+  de 9,5 h), e 01/12 e 14/12 ficaram sem mensagem. O guia (seção 10) mostra como disparar os
+  workflows pela API (`workflow_dispatch`, com um token fine-grained só com `Actions: Read and
+  write`), pelo `crontab` de uma máquina sempre ligada ou por um serviço de cron pela web; o
+  agendamento do GitHub fica de reserva ([ADR-009](docs/adr/009-github-actions-estado-em-branch.md),
+  adendo).
+- Actions atualizadas (PRs #1 a #3 do Dependabot): `actions/checkout@v7`, `astral-sh/setup-uv@v7`
+  e `actions/cache@v6`, todas em Node 24, o que acaba com o aviso "Node.js 20 is deprecated" das
+  execuções. O Dependabot passa a juntar as atualizações das actions num PR só: em PRs separados,
+  as linhas vizinhas dos workflows entravam em conflito.
+
 - **Entrega por e-mail, com o Telegram provisoriamente desligado:** a Palavra do Dia sai da
   conta de e-mail de quem envia, por SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USUARIO`,
   `SMTP_SENHA`, `EMAIL_REMETENTE`, `EMAIL_DESTINATARIOS`, `EMAIL_ADMIN`), um e-mail por
@@ -101,6 +113,20 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ### Corrigido
 
+- **Medidor sem um escopo derrubava a Palavra do Dia:** quando o RSS de um escopo falhava (o
+  Google News respondeu 429 aos runners do GitHub), o template quebrava em `medidor.regional`
+  (StrictUndefined), e a mensagem, já aprovada em V1–V8, saía em contingência: foram 4 das 5
+  contingências de 13/11 a 18/12/2026 (16/11, 03/12, 10/12 e 11/12). Agora a linha do medidor
+  mostra só os escopos medidos.
+- **Semanal atrasada para o domingo preparava a semana seguinte:** a de sábado, 12/12, rodou no
+  domingo e saiu como a semana 51, e a semana 50 ficou sem mensagem. Agora vale o sábado da
+  semana ISO do dia em que roda (de segunda a domingo), como no `--semana`.
+- **Execução repetida gerava tudo de novo:** a que achava o dia já entregue só descobria isso no
+  fim, depois de ~10 min de servidor de LLM, e sobrescrevia em `saidas/` o texto entregue por um
+  que ninguém recebeu (13/11 e 16/12, que voltaram ao texto entregue). Agora ela confere antes de
+  começar e termina em segundos (status `ja_enviada`, sem abrir execução no estado); o
+  `--dry-run` e o `--sem-envio` geram como antes. A semanal também grava no estado o motivo da
+  contingência.
 - **Toda Palavra do Dia com o LLM local saía em contingência:** os modelos pequenos
   (`qwen2.5-coder:7b`, `qwen3:8b`) escolhiam passagens válidas, mas respondiam com a referência
   ("Lc 17,16") ou o texto do candidato no lugar do id, e nunca escreviam o `{{P1}}`. Agora a

@@ -300,8 +300,10 @@ uv run fiatlux palavra diaria               # arquiva e envia
 uv run fiatlux palavra diaria --sem-envio   # arquiva, mas não envia
 ```
 
-Cada dia é entregue **uma vez** por destinatário (idempotência). Se rodar de novo, aparece
-`já enviada para este destinatário; nada a fazer`.
+Cada dia é entregue **uma vez** por destinatário (idempotência). Rodando de novo depois que todos
+receberam, a execução termina em segundos, sem gerar nada:
+`Palavra do Dia de 19/12/2026 já entregue a todos os destinatários: nada a fazer`. Para gerar de
+novo sem enviar, use `--dry-run` (ou `--sem-envio`, que arquiva em `saidas/`).
 
 ## 4. Entendendo a mensagem
 
@@ -623,8 +625,9 @@ Actions, ele roda depois de cada Palavra do Dia.
 
 ### GitHub Actions (padrão)
 
-Os workflows já estão em `.github/workflows/`: `diaria.yml` (06:40 de Fortaleza; o e-mail chega por volta das 7h, porque o GitHub atrasa um pouco os agendamentos e a execução leva ~15 min), `semanal.yml`
-(sábado, 17:00), `ci.yml` (testes) e `construir-indice.yml` (manual). Para ativar:
+Os workflows já estão em `.github/workflows/`: `diaria.yml` (06:40 de Fortaleza), `semanal.yml`
+(sábado, 17:00), `ci.yml` (testes) e `construir-indice.yml` (manual). Preparar o ambiente e gerar
+a mensagem leva de 8 a 15 minutos. Para ativar:
 
 1. Mantenha o repositório **privado** enquanto o status de domínio público da Matos Soares não
    for confirmado ([LICENSES-DADOS.md](../LICENSES-DADOS.md)).
@@ -646,8 +649,50 @@ Os workflows já estão em `.github/workflows/`: `diaria.yml` (06:40 de Fortalez
 4. Em *Actions*, rode **construir-indice** uma vez (publica o índice como Release `indice-latest`).
 5. Teste com *Run workflow* em **palavra-diaria** (aceita uma data opcional).
 
-Os agendamentos só rodam a partir da branch padrão (`main`). O cron do GitHub pode atrasar
-alguns minutos em horários de pico.
+Os agendamentos só rodam a partir da branch padrão (`main`). **O GitHub não garante o horário:**
+entre novembro e dezembro de 2026, a Palavra do Dia agendada para 06:40 começou, em geral, de 6 a
+22 horas depois (o e-mail chegava à tarde ou à noite) e, quando o atraso passou da meia-noite, o
+dia ficou sem mensagem (01/12 e 14/12). Para o e-mail chegar de manhã, dispare os workflows de
+fora, como abaixo. O agendamento do GitHub continua como reserva: quando chega com o dia já
+entregue, termina em cerca de um minuto, sem gerar nada.
+
+### Na hora certa: disparo externo
+
+Um agendador de fora chama a API do GitHub (`workflow_dispatch`) no horário, e a execução começa
+em segundos; o e-mail chega uns 10 minutos depois.
+
+1. Crie um token em *GitHub → Settings → Developer settings → Personal access tokens →
+   Fine-grained tokens*: só este repositório (*Only select repositories*) e, em *Repository
+   permissions*, **Actions: Read and write**, nada mais. Anote a validade: com o token vencido,
+   o disparo para e só sobra o agendamento do GitHub.
+2. Escolha onde agendar:
+   - **Numa máquina sempre ligada** (a do servidor de LLM, por exemplo; o token não sai das
+     suas máquinas): guarde o token num arquivo só seu e ponha as linhas abaixo no
+     `crontab -e`. O horário é o da máquina (aqui, o de Fortaleza).
+
+     ```bash
+     mkdir -p ~/.config/fiatlux && (umask 077 && cat > ~/.config/fiatlux/gh-token)  # cole o token, Enter, Ctrl+D
+     ```
+
+     ```cron
+     40 6 * * *  curl -fsS -X POST -H "Authorization: Bearer $(cat $HOME/.config/fiatlux/gh-token)" -H "Accept: application/vnd.github+json" -d '{"ref":"main"}' https://api.github.com/repos/Icar0S/Fiat-Lux/actions/workflows/diaria.yml/dispatches
+     0 17 * * 6  curl -fsS -X POST -H "Authorization: Bearer $(cat $HOME/.config/fiatlux/gh-token)" -H "Accept: application/vnd.github+json" -d '{"ref":"main"}' https://api.github.com/repos/Icar0S/Fiat-Lux/actions/workflows/semanal.yml/dispatches
+     ```
+
+   - **Sem máquina**, num serviço de cron pela web (o cron-job.org é gratuito): um job por
+     workflow, no fuso `America/Fortaleza`, com o método `POST`, a URL da linha acima, o corpo
+     `{"ref":"main"}` e os cabeçalhos `Authorization: Bearer <token>` e
+     `Accept: application/vnd.github+json`. O token fica guardado no serviço.
+3. Teste uma vez. O comando abaixo deve imprimir `204`, e a execução aparece em
+   *Actions → palavra-diaria*. Se o dia já foi entregue, ela termina em cerca de um minuto, sem
+   reenviar.
+
+   ```bash
+   curl -sS -o /dev/null -w "%{http_code}\n" -X POST -H "Authorization: Bearer $(cat $HOME/.config/fiatlux/gh-token)" -H "Accept: application/vnd.github+json" -d '{"ref":"main"}' https://api.github.com/repos/Icar0S/Fiat-Lux/actions/workflows/diaria.yml/dispatches
+   ```
+
+Num fork, troque `Icar0S/Fiat-Lux` pelo seu `dono/repositório`. O `%` do teste não vai para o
+`crontab`, onde ele quer dizer quebra de linha.
 
 ### Na sua máquina
 
@@ -713,7 +758,8 @@ uv run fiatlux estado apagar-destinatario <chat_id> --sim
 | `e-mail: o servidor de e-mail recusou o usuário ou a senha (535)` | senha errada ou, no Gmail, a senha normal da conta no lugar de uma senha de app | crie uma senha de app ([seção 9](#9-recebendo-por-e-mail)) e rode o `configurar` de novo (ou troque `SMTP_SENHA` no `.env`) |
 | `não consegui falar com smtp…` ou `… não oferece conexão segura (STARTTLS)` | servidor ou porta errados, ou a rede bloqueia a porta | confira `SMTP_HOST` e `SMTP_PORT` na ajuda do provedor; se a 587 não funciona, tente a 465 (SSL) |
 | `e-mail sem SMTP_HOST ou remetente no .env: a mensagem ficou só em saidas/` | há `EMAIL_DESTINATARIOS`, mas falta o servidor ou quem envia | rode o `configurar` ou preencha `SMTP_HOST` e `SMTP_USUARIO` |
-| `já enviada para este destinatário; nada a fazer` | idempotência: o dia já foi entregue | use `--dry-run` para testar; para reenviar, apague a linha em `mensagens` (runbook) |
+| `… já entregue a todos os destinatários: nada a fazer` ou `já enviada para este destinatário; nada a fazer` | idempotência: o dia (ou a semana) já foi entregue; com todos atendidos, a execução termina antes de gerar | use `--dry-run` para testar; para reenviar, apague a linha em `mensagens` (runbook) |
+| o e-mail do GitHub Actions chega à tarde ou à noite, ou um dia fica sem mensagem | o agendamento do GitHub chegou horas depois do horário | dispare os workflows de fora ([seção 10](#na-hora-certa-disparo-externo)) |
 | `uv sync` falha com `os error 3` ou caminho não encontrado em arquivos do torch (Windows) | caminho do projeto longo demais (modo completo) | clone num caminho curto ou habilite caminhos longos ([seção 2](#2-instalação)) |
 | `índice não construído: rode fiatlux indice construir` | falta o passo 3.2 | rode `uv run fiatlux indice construir` |
 | `biblia.sqlite ausente` | falta o passo 3.1 | rode `baixar`, `ingerir` e `validar` |
