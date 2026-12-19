@@ -19,6 +19,7 @@ ao `TELEGRAM_ADMIN_CHAT_ID`.
 | Telegram 400 | Reenviou a parte sem formatação | Revisar o escape HTML em `entrega/telegram.py` |
 | Telegram 401/403 | Mensagem arquivada, não enviada; status `falhou` | Conferir `TELEGRAM_BOT_TOKEN` e se o bot foi iniciado no chat |
 | Índice bíblico ausente no CI | `fiatlux indice baixar-release` | Rodar o workflow `construir-indice.yml` |
+| Referência solta no texto da BLIVRE ("Isaías 40:3", "Levítico 19:") | Nada: o índice é anterior às regras `referencia_citacao` da limpeza | Rodar o workflow `construir-indice.yml`; na máquina local, `fiatlux indice baixar-release` ou `fiatlux biblia ingerir` e `fiatlux indice construir` |
 | Custo acima do teto mensal | Só fallback (Evangelho + oração) e aviso | Revisar o tamanho dos prompts, o lote de clusters e `custo_max_mensal_usd` |
 | Verificação reprovou após 2 revisões | Fallback e aviso com as violações | Ver `mensagens.verificacao_json`; ajustar o prompt P4 ou a regra |
 | V7: "o perfil … não usa estes termos" | Pediu a revisão sem os termos; se eles voltam nas 2 revisões, fallback | Se o termo cabe no perfil, tirá-lo de `termos_vetados` em `config/perfis.yaml`; se o modelo insiste, reforçar as `instrucoes` do perfil |

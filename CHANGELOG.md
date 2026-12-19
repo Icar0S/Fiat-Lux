@@ -139,6 +139,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ### Corrigido
 
+- **A BLIVRE trazia, no texto do NT, a referência da citação do AT:** a fonte cola a nota no
+  versículo ("… eu sou santo. Levítico 11:44-45"; em Jo 1,23, "'Endireitai o caminho do
+  Senhor', Isaías 40:3 como disse o profeta Isaías"), e a regra `nota_numerica_final` cortava
+  só o número, deixando "Levítico 19:" no fim. Eram 194 versículos, 81 deles nos Evangelhos, e a
+  BLIVRE agora é o texto exibido em todos os perfis. As regras `referencia_citacao` e
+  `referencia_citacao_solta` da limpeza tiram a nota. A MS, o mapa de versificação, as lacunas e
+  os ids não mudam. Vale a partir do próximo índice: rode o workflow `construir-indice.yml`.
 - **Medidor sem um escopo derrubava a Palavra do Dia:** quando o RSS de um escopo falhava (o
   Google News respondeu 429 aos runners do GitHub), o template quebrava em `medidor.regional`
   (StrictUndefined), e a mensagem, já aprovada em V1–V8, saía em contingência: foram 4 das 5
