@@ -12,7 +12,7 @@ teste, listadas no fim deste arquivo.
 | [`Projeto-Euaggelion/biblia.publica`](https://github.com/Projeto-Euaggelion/biblia.publica) @ `7231974` | Bíblia Livre (BLIVRE), 66 livros | BLIVRE: CC BY; projeto: CC BY-SA 4.0 | "Bíblia Livre (BLIVRE), © Diego Santos, Mario Sérgio e Marco Teles, Creative Commons Atribuição" (rodapé de toda mensagem que a cita) |
 | [`scrollmapper/bible_databases`](https://github.com/scrollmapper/bible_databases) @ `59b18c5` | Referências cruzadas (`sources/extras/cross_references.txt`) | MIT (repositório); dados de referências cruzadas do [OpenBible.info](https://www.openbible.info/labs/cross-references/), CC BY | "Referências cruzadas: OpenBible.info (CC BY)" |
 | [`ubsicap/versification_json`](https://github.com/ubsicap/versification_json) @ `0833abd` | Tabelas de versificação `eng`, `org`, `vul`, `lxx` | MIT | aviso de copyright mantido em `src/fiat_lux/biblia/dados/LICENSE-ubsicap-versification` |
-| API [`liturgia.up.railway.app/v2`](https://github.com/Dancrf/liturgia-diaria) | Liturgia diária (celebração, cor, leituras, orações) | Não oficial; os textos do lecionário pertencem à **CNBB** | "Leituras: Liturgia Diária" |
+| API [`liturgia.up.railway.app/v2`](https://github.com/Dancrf/liturgia-diaria) | Liturgia diária (celebração, cor, leituras, orações) | Não oficial; os textos do lecionário pertencem à **CNBB** | "Referências das leituras: Liturgia Diária" ("Leituras: Liturgia Diária" quando o texto é exibido) |
 | [GDELT DOC 2.0](https://www.gdeltproject.org/) | Notícias (metadados), volume e tom | Uso livre com atribuição | "Dados de notícias: The GDELT Project" |
 | RSS: Google News, BBC News Brasil, g1, Agência Brasil, Vatican News | Notícias (somente título, link, data e veículo) | Termos de cada veículo | links para as fontes em cada mensagem |
 | Modelos [`intfloat/multilingual-e5-base`](https://huggingface.co/intfloat/multilingual-e5-base) e [`BAAI/bge-reranker-v2-m3`](https://huggingface.co/BAAI/bge-reranker-v2-m3) | Embeddings e rerank (extra `[ml]`) | MIT / Apache-2.0 | — |
@@ -22,15 +22,20 @@ teste, listadas no fim deste arquivo.
 O repositório de origem não declara licença. Pelas informações levantadas, o Pe. Manuel de
 Matos Soares faleceu em 1957; pela regra brasileira (70 anos contados de 1º de janeiro do ano
 seguinte à morte), a tradução entraria em domínio público em **01/01/2028**, e a edição de 1956
-pode conter revisões de terceiros. Até a confirmação, **o repositório deve permanecer privado**
-e o uso é pessoal. Para publicar antes disso: usar a BLIVRE como texto exibido no perfil
-católico (ou só referências), ou obter confirmação do titular ou da editora. *Isto não é parecer
+pode conter revisões de terceiros. Até a confirmação, a mensagem **não exibe a MS**:
+`[licencas] exibir_ms = false` no `config/settings.toml`, o padrão
+([ADR-013](docs/adr/013-inscricao-publica-e-perfis.md)). A busca continua na MS, mas a
+passagem escolhida sai na BLIVRE, pelas mesmas referências canônicas. O deuterocanônico, que
+a BLIVRE não tem, aparece só com a referência. `exibir_ms = true` é para uso pessoal, num
+repositório privado, ou depois da confirmação do titular ou da editora. *Isto não é parecer
 jurídico.*
 
 ## Textos litúrgicos (plano §13.4)
 
 Os textos do lecionário vêm de uma API não oficial e pertencem à CNBB. O uso pessoal é
 tranquilo; numa versão pública, exiba **só as referências** e um link para a fonte oficial.
+Com `[licencas] exibir_texto_liturgia = false`, o padrão, a mensagem traz a referência das
+leituras, o Evangelho do dia na BLIVRE e o link da liturgia diária da CNBB (`link_leituras`).
 
 ## Notícias (plano §13.5)
 

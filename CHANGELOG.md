@@ -6,6 +6,20 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ### Mudado
 
+- **A mensagem pública não exibe a Matos Soares nem o texto do lecionário** (plano §13.3 e
+  §13.4, [ADR-013](docs/adr/013-inscricao-publica-e-perfis.md)). Com o repositório público,
+  `[licencas]` no `settings.toml` (`exibir_ms = false`, `exibir_texto_liturgia = false`) faz o
+  seguinte:
+  - As passagens da MS saem na BLIVRE, pelas mesmas referências canônicas: o Sl 22 da Vulgata
+    sai como Sl 23, e um versículo que a MS funde com o seguinte traz os dois.
+  - O deuterocanônico, que a BLIVRE não tem, aparece só com a referência ("texto não reproduzido
+    aqui; leia na sua Bíblia") e nunca como a passagem principal.
+  - O Evangelho do dia sai na BLIVRE, numerado, com o link das leituras na íntegra na CNBB. A
+    Palavra da Semana leva o mesmo link.
+  - O texto que a mensagem não exibe não vale como fonte de citação na V3, e o rodapé só atribui
+    as traduções exibidas.
+
+  Com `true`, para uso pessoal num repositório privado, a mensagem fica como antes.
 - **Agendamento na hora certa por disparo externo:** de 13/11 a 18/12/2026, o agendamento do
   GitHub começou a Palavra do Dia de 6 a 22 horas depois das 06:40 (34 de 35 execuções; mediana
   de 9,5 h), e 01/12 e 14/12 ficaram sem mensagem. O guia (seção 10) mostra como disparar os
@@ -59,6 +73,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ### Adicionado
 
+- **Texto adequado a cada perfil** ([ADR-013](docs/adr/013-inscricao-publica-e-perfis.md), fase
+  1). No evangélico e no ecumênico:
+  - A redação e os extras da semana recebem as instruções do perfil (`instrucoes` em
+    `config/perfis.yaml`), e a redação não recebe a celebração do dia (santos e memórias).
+  - A linha litúrgica mostra só o tempo e a semana.
+  - A V7 reprova os `termos_vetados` do perfil ("Nossa Senhora", "rogai por nós", "santo do
+    dia"…), e a revisão pede o texto sem eles.
+  - A oração de contingência termina como a tradição costuma (`oracao_fim`: "Em nome de Jesus.
+    Amém." no evangélico).
+
+  O plano de leitura da semana passa a comparar as passagens pelas referências canônicas, que
+  não mudam com a tradução.
 - **Configuração em um comando:** `configurar.ps1` (Windows PowerShell 5.1+) e `configurar.sh`
   (Linux/macOS, bash 3.2+). Acham o `uv` (PATH, instalador oficial, winget, scoop, chocolatey,
   `pip`/`pipx` de qualquer Python, conda) ou instalam o oficial. No Windows, põem a pasta dele

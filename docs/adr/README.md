@@ -14,3 +14,4 @@
 | [010](010-multilingual-e5-base.md) | `multilingual-e5-base` (provisório) e embedder lexical de reserva | aceito |
 | [011](011-clusterizacao-tfidf-manchetes.md) | Clusterização de manchetes por TF-IDF das manchetes do dia | aceito |
 | [012](012-llm-local-por-api-http.md) | LLM local por API HTTP, configurado em cada instalação (sai o Claude) | aceito |
+| [013](013-inscricao-publica-e-perfis.md) | Inscrição pública pelo site, lista cifrada no estado e uma mensagem por perfil | aceito |

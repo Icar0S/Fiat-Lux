@@ -374,6 +374,21 @@ Atalhos no [justfile](../justfile), que carrega o `.env` automaticamente: `uv ru
 Escolha por execução (`--perfil evangelico`) ou como padrão no `.env` (`FIATLUX_PERFIL=evangelico`).
 Os perfis estão em `config/perfis.yaml`.
 
+O que muda no texto do evangélico e do ecumênico ([ADR-013](adr/013-inscricao-publica-e-perfis.md)):
+
+- a redação segue as `instrucoes` do perfil e não recebe a celebração do dia (santos e memórias);
+- a linha litúrgica mostra só o tempo e a semana;
+- a V7 reprova os `termos_vetados` (no evangélico, "Nossa Senhora", "rogai por nós", "santo do
+  dia"…);
+- a oração de contingência termina como a tradição costuma (`oracao_fim`).
+
+**O que a mensagem exibe** (`[licencas]` em `config/settings.toml`). Com o repositório
+público, a mensagem não exibe a Matos Soares nem o texto do lecionário. As passagens da MS saem
+na BLIVRE, pelas mesmas referências canônicas. O deuterocanônico aparece só com a referência e
+nunca é a passagem principal. O Evangelho do dia sai na BLIVRE, com o link das leituras na
+íntegra na CNBB. Para uso pessoal, num repositório privado, `exibir_ms = true` e
+`exibir_texto_liturgia = true` voltam a exibir os dois.
+
 ## 7. Configuração
 
 ### `.env` (criado pelo `configurar` a partir do `.env.example`; nunca vai para o git)
@@ -403,7 +418,7 @@ ambiente ou use os atalhos do `just`, que carregam o `.env`.
 
 | Arquivo | O que ajustar |
 |---|---|
-| `settings.toml` | temperatura por tarefa e esperas do LLM, pesos da busca, limiares do medidor e das notícias, teto de custo |
+| `settings.toml` | temperatura por tarefa e esperas do LLM, pesos da busca, limiares do medidor e das notícias, teto de custo, o que a mensagem exibe (`[licencas]`, [seção 6](#6-perfis-católico-evangélico-ecumênico)) |
 | `fontes_noticias.yaml` | consultas do GDELT e feeds RSS por escopo (troque o Ceará pela sua região aqui e em `settings.toml`, `[geral] regiao`) |
 | `taxonomia_pastoral.yaml` | categorias pastorais, palavras-chave e passagens-semente |
 | `neutralidade.yaml` | partidos, termos e nomes vigiados; expressões proibidas (revise em anos eleitorais) |
@@ -629,8 +644,11 @@ Os workflows já estão em `.github/workflows/`: `diaria.yml` (06:40 de Fortalez
 (sábado, 17:00), `ci.yml` (testes) e `construir-indice.yml` (manual). Preparar o ambiente e gerar
 a mensagem leva de 8 a 15 minutos. Para ativar:
 
-1. Mantenha o repositório **privado** enquanto o status de domínio público da Matos Soares não
-   for confirmado ([LICENSES-DADOS.md](../LICENSES-DADOS.md)).
+1. Num repositório **público**, deixe `[licencas]` como está em `config/settings.toml`
+   (`exibir_ms = false`, `exibir_texto_liturgia = false`). Assim a mensagem não exibe a Matos
+   Soares, cujo domínio público não foi confirmado, nem o texto do lecionário, que é da CNBB
+   ([LICENSES-DADOS.md](../LICENSES-DADOS.md)). Num repositório privado, para uso pessoal, pode
+   ligar os dois.
 2. Em *Settings → Secrets and variables → Actions*, crie os secrets `FIATLUX_LLM_URL`,
    `FIATLUX_LLM_CHAVE`, os do e-mail (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USUARIO`, `SMTP_SENHA`,
    `EMAIL_DESTINATARIOS` e, se quiser, `EMAIL_REMETENTE` e `EMAIL_ADMIN`) e, se quiser
