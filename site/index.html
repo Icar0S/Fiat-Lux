@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiat Lux</title>
+<meta name="claude:search" content="Página de apresentação do Fiat Lux, um e-mail diário gratuito com um texto bíblico, uma reflexão, um gesto e uma oração. A pessoa digita o e-mail, escolhe um perfil cristão (católico, evangélico ou ecumênico) e abre um e-mail pronto para se inscrever. Visual de amanhecer, com o sol nascendo sobre colinas. Também é uma landing page ou página de inscrição.">
+<meta name="description" content="A Palavra do Dia: toda manhã, um texto bíblico, uma reflexão, um gesto e uma oração no seu e-mail. Gratuito.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1f2b);--ink:light-dark(#13232f,#eaf2f7);--soft:light-dark(#4a5d6a,#a9bdca);
+--sky:light-dark(#d6ebf7,#12293a);--sky2:light-dark(#fde6d4,#2b3442);--paper:light-dark(#ffffff,#15293a);
+--line:light-dark(#c8dbe6,#2b4558);--sun:#f2704b;--sun2:light-dark(#ffb48c,#f59a73);
+--hill1:light-dark(#b2cfdb,#24435a);--hill2:light-dark(#79a5b4,#1c3a4e);--hill3:light-dark(#2f5e6c,#0f2a38);
+--band:light-dark(#eef6fb,#122636)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:19px;line-height:1.3}
+p{margin:0 0 1em;max-width:62ch}a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--sky) 88%,transparent);backdrop-filter:blur(6px);padding-inline:max(5vw,16px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-height:60px}
+.marca{font:700 21px Literata,Georgia,serif;text-decoration:none;display:flex;align-items:center;gap:10px;margin-right:auto}
+.marca svg{width:28px;height:28px}
+nav a:not(.marca){text-decoration:none;color:var(--soft);font-weight:500;font-size:15px;padding:10px 2px}
+nav a:not(.marca):hover{color:var(--ink)}
+.hero{position:relative;background:linear-gradient(var(--sky) 0%,var(--sky) 45%,var(--sky2) 100%);padding-bottom:0;overflow:hidden}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(24px,4vw,56px);align-items:start;padding-bottom:clamp(150px,18vw,220px)}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--soft)}
+.chega{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.chega li{display:flex;gap:12px;align-items:baseline}
+.chega b{display:inline-block;min-width:9.5em}
+.paisagem{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(160px,20vw,240px);display:block}
+form{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,28px);box-shadow:0 18px 40px -24px rgb(19 35 47/.45)}
+form h2{font-size:26px}
+label{display:block;font-weight:600;margin:0 0 6px}
+input[type=email]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend{font-weight:600;padding:0;margin-bottom:8px}
+.perfis{display:grid;gap:8px}
+.perfil{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font-weight:400;margin:0}
+.perfil input{margin:4px 0 0;width:18px;height:18px;accent-color:var(--sun)}
+.perfil strong{display:block}
+.perfil span{color:var(--soft);font-size:14px;line-height:1.45}
+.perfil em{grid-column:2;font-style:normal;font-size:13px;color:var(--sun);font-weight:600}
+.perfil:has(input:checked){border-color:var(--sun);box-shadow:0 0 0 1px var(--sun) inset}
+.consent{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;font-weight:400;font-size:14px;color:var(--soft);margin-top:16px}
+.consent input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--sun)}
+button{font:600 16px Inter,system-ui,sans-serif;border:0;border-radius:10px;min-height:48px;padding:12px 20px;cursor:pointer}
+.enviar{width:100%;margin-top:18px;background:var(--sun);color:#fff}
+.enviar:hover{filter:brightness(.95)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.nota{font-size:14px;color:var(--soft);margin:12px 0 0}
+.erro{color:#c2361c;font-size:14px;margin:10px 0 0;min-height:1em}
+.resultado{margin-top:16px;border-radius:12px;background:var(--band);padding:14px 16px;font-size:15px}
+.resultado[hidden]{display:none}
+.copia{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.copia code{font-size:15px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px;overflow-wrap:anywhere}
+.copia button{min-height:40px;padding:8px 14px;background:transparent;border:1px solid var(--line);color:var(--ink)}
+.exemplo{background:var(--band)}
+.exemplo .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.partes{list-style:none;padding:0;margin:20px 0 0;border-left:3px solid var(--sun);display:grid;gap:12px}
+.partes li{padding-left:16px}
+.partes b{display:block}
+.partes span{color:var(--soft);font-size:15px}
+.email{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -28px rgb(19 35 47/.5)}
+.email header{display:flex;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}
+.email header svg{width:22px;height:22px;flex:none}
+.email .corpo{padding:18px 22px 22px}
+.email h3{font-size:22px;margin-bottom:4px}
+.email .tempo{color:var(--soft);font-size:14px;margin-bottom:16px}
+.email h4{font:600 15px Inter,system-ui,sans-serif;margin:16px 0 6px;color:var(--sun)}
+.email blockquote{margin:0 0 12px;padding:10px 14px;border-left:3px solid var(--hill2);font-family:Literata,Georgia,serif;font-size:18px;line-height:1.45}
+.email p{font-size:15px;margin-bottom:8px}
+.marcado{font-size:13px;color:var(--soft);margin-top:10px}
+.passos{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.passos li{position:relative;padding:22px 20px 0 0;border-top:3px solid var(--line)}
+.passos li::before{content:"";position:absolute;top:-9px;left:0;width:15px;height:15px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 4px var(--bg)}
+.passos p{font-size:15px;color:var(--soft)}
+.privacidade{background:var(--hill3);color:#eaf2f7}
+.privacidade .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px)}
+.privacidade ul{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.privacidade li{padding-left:18px;position:relative}
+.privacidade li::before{content:"";position:absolute;left:0;top:.65em;width:7px;height:7px;border-radius:50%;background:var(--sun2)}
+.privacidade p{color:#c9dbe6}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+footer .wrap{display:flex;gap:10px 28px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:900px){.hero .wrap,.exemplo .wrap,.privacidade .wrap{grid-template-columns:minmax(0,1fr)}.passos{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}}
+@media(max-width:520px){.passos{grid-template-columns:minmax(0,1fr)}nav a:not(.marca){font-size:14px}.chega b{min-width:0;display:block}.chega li{display:block}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav aria-label="Seções">
+  <div class="wrap">
+    <a class="marca" href="#inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="20" r="8" fill="#f2704b"/><g stroke="#f2704b" stroke-width="2.2" stroke-linecap="round"><path d="M16 4v5M5 11l3.5 3M27 11l-3.5 3M2 20h4M26 20h4"/></g><rect x="0" y="22" width="32" height="10" fill="var(--sky)"/><path d="M2 23h28" stroke="#2f5e6c" stroke-width="2.2" stroke-linecap="round"/></svg>
+      Fiat Lux
+    </a>
+    <a href="#exemplo">O que chega</a>
+    <a href="#como">Como funciona</a>
+    <a href="#privacidade">Privacidade</a>
+    <a href="#inscricao">Inscrever-se</a>
+  </div>
+</nav>
+
+<header class="hero band" id="inicio">
+  <div class="wrap">
+    <div>
+      <h1>A Palavra do Dia, toda manhã no seu e-mail</h1>
+      <p class="lead">Um texto da Bíblia lido à luz do que acontece no mundo: uma passagem, uma reflexão curta, um gesto para o dia e uma oração. Gratuito, sem anúncios.</p>
+      <ul class="chega">
+        <li><b>Palavra do Dia</b> <span>toda manhã, perto das 6h40</span></li>
+        <li><b>Palavra da Semana</b> <span>sábado à tarde, preparando o domingo</span></li>
+        <li><b>Para sair</b> <span>basta um e-mail; nada a pagar nem cadastrar</span></li>
+      </ul>
+    </div>
+
+    <form id="inscricao" novalidate aria-labelledby="titulo-form">
+      <h2 id="titulo-form">Quero receber</h2>
+      <label for="email">Seu e-mail</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nome@exemplo.com" required>
+      <fieldset>
+        <legend>Seu perfil cristão</legend>
+        <div class="perfis">
+          <label class="perfil" for="perfil-catolico">
+            <input type="radio" id="perfil-catolico" name="perfil" value="catolico" checked>
+            <div><strong>Católico</strong><span>As leituras e as celebrações da liturgia do dia, com os santos.</span></div>
+          </label>
+          <label class="perfil" for="perfil-evangelico">
+            <input type="radio" id="perfil-evangelico" name="perfil" value="evangelico">
+            <div><strong>Evangélico</strong><span>Os 66 livros, centrado em Cristo, sem santos nem devoções; oração em nome de Jesus.</span></div>
+            <em>Em revisão por um pastor: começa a chegar quando a revisão terminar.</em>
+          </label>
+          <label class="perfil" for="perfil-ecumenico">
+            <input type="radio" id="perfil-ecumenico" name="perfil" value="ecumenico">
+            <div><strong>Ecumênico</strong><span>A linguagem que as tradições cristãs partilham, sem práticas de uma só igreja.</span></div>
+            <em>Em revisão: começa a chegar quando a revisão terminar.</em>
+          </label>
+        </div>
+      </fieldset>
+      <label class="consent" for="consentimento">
+        <input type="checkbox" id="consentimento" name="consentimento">
+        <span>Aceito receber a Palavra por e-mail e que o perfil escolhido seja guardado só para isso (veja <a href="#privacidade">Privacidade</a>).</span>
+      </label>
+      <button class="enviar" type="submit">Abrir o e-mail de inscrição</button>
+      <p class="erro" id="erro" role="alert"></p>
+      <p class="nota">A página abre um e-mail pronto no seu programa de e-mail. Envie do mesmo endereço que digitou: é assim que confirmamos que ele é seu.</p>
+      <div class="resultado" id="resultado" hidden aria-live="polite">
+        <strong>Falta só enviar.</strong> Se o seu programa de e-mail não abriu, mande uma mensagem para:
+        <div class="copia"><code id="destino-txt"></code><button type="button" id="copiar-destino">Copiar</button></div>
+        com o assunto:
+        <div class="copia"><code id="assunto-txt"></code><button type="button" id="copiar-assunto">Copiar</button></div>
+      </div>
+    </form>
+  </div>
+
+  <svg class="paisagem" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <radialGradient id="brilho" cx="50%" cy="100%" r="60%">
+        <stop offset="0" stop-color="#ffd2b3" stop-opacity=".9"/>
+        <stop offset="1" stop-color="#ffd2b3" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="sol" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffb48c"/><stop offset="1" stop-color="#f2704b"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="1040" cy="200" rx="520" ry="190" fill="url(#brilho)"/>
+    <g stroke="#f59a73" stroke-width="3" stroke-linecap="round" opacity=".55">
+      <path d="M1040 60V20M960 80l-26-30M1120 80l26-30M900 130l-38-16M1180 130l38-16"/>
+    </g>
+    <circle cx="1040" cy="170" r="78" fill="url(#sol)"/>
+    <path d="M0 150C160 120 300 128 440 146S720 170 860 150 1160 112 1440 138V240H0Z" fill="var(--hill1)"/>
+    <path d="M0 186C200 160 360 168 520 184S820 206 1000 186 1280 160 1440 176V240H0Z" fill="var(--hill2)"/>
+    <path d="M0 214C240 200 420 206 640 216S1040 230 1240 212 1380 204 1440 208V240H0Z" fill="var(--hill3)"/>
+  </svg>
+</header>
+
+<section class="band exemplo" id="exemplo">
+  <div class="wrap">
+    <div>
+      <h2>O que chega a cada manhã</h2>
+      <p>Uma mensagem curta, para ler em poucos minutos antes de começar o dia.</p>
+      <ol class="partes">
+        <li><b>Como está o mundo hoje</b><span>Um olhar breve sobre as notícias do mundo, do Brasil e do Ceará, com as fontes.</span></li>
+        <li><b>A leitura do dia</b><span>O Evangelho do calendário cristão, com o link para as leituras completas.</span></li>
+        <li><b>A Palavra para hoje</b><span>Uma passagem, a reflexão, um ensinamento e um gesto para viver no dia.</span></li>
+        <li><b>Oração e Para aprofundar</b><span>Uma oração curta e duas passagens para quem quer ir além.</span></li>
+      </ol>
+    </div>
+    <article class="email" aria-label="Trecho de uma mensagem">
+      <header>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="6" fill="#f2704b"/><path d="M2 17h20" stroke="#2f5e6c" stroke-width="2" stroke-linecap="round"/></svg>
+        Palavra do Dia · domingo, 13 de dezembro de 2026
+      </header>
+      <div class="corpo">
+        <h3>A Palavra para hoje — Jo 1,8</h3>
+        <p class="tempo">Advento · 3ª semana</p>
+        <blockquote>Ele não era a Luz; mas veio para dar testemunho da Luz.</blockquote>
+        <p>João Batista reconheceu que sua missão era preparar o caminho para a Luz que verdadeiramente iluminaria o mundo. Isso nos lembra que a verdadeira missão cristã é apontar para Jesus, não buscar destaque ou reconhecimento próprio.</p>
+        <h4>Ensinamento</h4>
+        <p>A missão cristã é apontar para Cristo, não para si mesmo.</p>
+        <h4>Gesto de hoje</h4>
+        <p>Peça hoje por um momento de diálogo e compaixão em situações de conflito.</p>
+        <p class="marcado">Trecho de uma mensagem gerada pelo Fiat Lux (perfil evangélico). Texto bíblico: Bíblia Livre.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="band" id="como">
+  <div class="wrap">
+    <h2>Como funciona</h2>
+    <p>Todo dia, antes de você acordar, um programa prepara a mensagem sozinho e confere cada parte antes de enviar.</p>
+    <ol class="passos">
+      <li><h3>Lê as notícias</h3><p>Junta as manchetes do dia e mede um índice de tensão no mundo, no Brasil e no Ceará.</p></li>
+      <li><h3>Busca a passagem</h3><p>Procura na Bíblia um texto que fale a esse dia, junto das leituras do calendário cristão.</p></li>
+      <li><h3>Escreve a reflexão</h3><p>Uma inteligência artificial, num servidor do próprio projeto, escreve o texto para o seu perfil.</p></li>
+      <li><h3>Confere antes de enviar</h3><p>Toda citação precisa ser idêntica ao texto bíblico, e o texto passa por um teste de neutralidade.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band privacidade" id="privacidade">
+  <div class="wrap">
+    <div>
+      <h2>Privacidade</h2>
+      <p>O perfil diz qual é a sua tradição religiosa, e a LGPD trata isso como dado sensível. Por isso pedimos o seu consentimento e guardamos só o necessário.</p>
+    </div>
+    <ul>
+      <li>Guardamos o seu e-mail e o perfil que você escolheu, e mais nada. Eles servem só para enviar a Palavra.</li>
+      <li>A lista fica protegida e não aparece no código público do projeto. Não vendemos nem passamos a ninguém.</li>
+      <li>Para sair, mande um e-mail com o assunto SAIR para o mesmo endereço da inscrição. Para trocar de perfil, o assunto é PERFIL e o nome do perfil.</li>
+      <li>O texto bíblico é o da Bíblia Livre (licença Creative Commons Atribuição). As referências das leituras vêm da Liturgia Diária.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Fiat Lux é um projeto pessoal, gratuito e de código aberto.</span>
+    <a href="https://github.com/Icar0S/Fiat-Lux">Código no GitHub</a>
+  </div>
+</footer>
+
+<script>
+{
+  // Endereço que recebe as inscrições (o mesmo que envia a Palavra).
+  const DESTINO = "ikrovozao72@gmail.com";
+  const $ = (id) => document.getElementById(id);
+  const form = $("inscricao");
+  const nomes = { catolico: "Católico", evangelico: "Evangélico", ecumenico: "Ecumênico" };
+
+  $("destino-txt").textContent = DESTINO;
+
+  const copiar = (botao, texto) => {
+    navigator.clipboard.writeText(texto).then(
+      () => { botao.textContent = "Copiado"; setTimeout(() => (botao.textContent = "Copiar"), 1600); },
+      () => { botao.textContent = "Selecione e copie"; }
+    );
+  };
+  $("copiar-destino").addEventListener("click", (e) => copiar(e.currentTarget, DESTINO));
+  $("copiar-assunto").addEventListener("click", (e) => copiar(e.currentTarget, $("assunto-txt").textContent));
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = $("email").value.trim();
+    const perfil = form.querySelector("input[name=perfil]:checked").value;
+    const erro = $("erro");
+    erro.textContent = "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { erro.textContent = "Confira o e-mail digitado."; $("email").focus(); return; }
+    if (!$("consentimento").checked) { erro.textContent = "Marque o consentimento para continuar."; return; }
+    const assunto = "INSCREVER " + perfil;
+    const corpo = "Quero receber a Palavra do Dia.\n\nE-mail: " + email + "\nPerfil: " + nomes[perfil] +
+      "\n\nEnvio este e-mail do mesmo endereço, para confirmar que ele é meu.";
+    $("assunto-txt").textContent = assunto;
+    $("resultado").hidden = false;
+    location.href = "mailto:" + DESTINO + "?subject=" + encodeURIComponent(assunto) + "&body=" + encodeURIComponent(corpo);
+  });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
