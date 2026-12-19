@@ -33,6 +33,9 @@ preferências.
    confere a autenticação do remetente (`Authentication-Results`: DMARC, SPF ou DKIM),
    processa `INSCREVER`, `PERFIL` e `SAIR` e responde. Todo envio leva, no rodapé, os links de
    sair e de trocar de perfil, e o cabeçalho `List-Unsubscribe` (mailto).
+   *Complemento (2026-12-19):* o site põe a unidade dos cristãos em primeiro plano, e a
+   tradição é uma personalização opcional. Sem tradição escolhida, o assunto é só `INSCREVER`,
+   que vale como ecumênico ("para todos os cristãos").
 2. **Lista cifrada no estado.**
    - A tabela `inscritos` guarda o e-mail cifrado (Fernet, com a chave no secret
      `FIATLUX_CHAVE`), o perfil e a data do consentimento.

@@ -73,14 +73,20 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ### Adicionado
 
-- **Homepage no GitHub Pages** (`site/index.html`, workflow `pages.yml`;
-  [ADR-013](docs/adr/013-inscricao-publica-e-perfis.md), fase 4): explica o projeto e tem o
-  formulário de inscrição, com o e-mail, o perfil (católico, evangélico ou ecumênico) e o
-  consentimento. O botão abre um e-mail pronto (`INSCREVER <perfil>`) para o endereço que envia
-  a Palavra e mostra o endereço e o assunto para copiar. Os perfis evangélico e ecumênico
-  aparecem como "em revisão". Até a fase 3, as inscrições chegam à caixa de entrada e entram à
-  mão no `EMAIL_DESTINATARIOS`. O workflow só publica quando `site/` muda; antes da primeira
-  vez, ative em Settings → Pages → Source: GitHub Actions.
+- **Homepage no GitHub Pages** (<https://icar0s.github.io/Fiat-Lux/>; `site/index.html`,
+  workflow `pages.yml`; [ADR-013](docs/adr/013-inscricao-publica-e-perfis.md), fase 4).
+  - A capa traz a motivação do projeto: unir os cristãos de todas as tradições como um só
+    povo, diante dos ataques à fé (Jo 17,21).
+  - Logo abaixo vem a inscrição, com o e-mail e o consentimento. A tradição é opcional e fica
+    recolhida: "Para todos os cristãos" (o padrão, que vale como ecumênico), católica ou
+    evangélica.
+  - O botão abre um e-mail pronto (`INSCREVER`, ou `INSCREVER <perfil>` se a pessoa escolheu
+    uma tradição) para o endereço que envia a Palavra, e mostra o endereço e o assunto para
+    copiar.
+  - A página avisa que, por enquanto, todos recebem a mesma mensagem, guiada pela liturgia
+    católica, e que as outras versões estão em revisão.
+  - Até a fase 3, as inscrições chegam à caixa de entrada e entram à mão no
+    `EMAIL_DESTINATARIOS`. O workflow só publica quando `site/` muda.
 - **Texto adequado a cada perfil** ([ADR-013](docs/adr/013-inscricao-publica-e-perfis.md), fase
   1). No evangélico e no ecumênico:
   - A redação e os extras da semana recebem as instruções do perfil (`instrucoes` em
