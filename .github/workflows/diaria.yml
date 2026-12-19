@@ -2,9 +2,10 @@ name: palavra-diaria
 on:
   schedule:
     # 06:40 America/Fortaleza (UTC-3, sem horário de verão). É a reserva: o GitHub não garante o
-    # horário (em nov-dez/2026, as execuções começaram de 6 a 22 h depois). A hora certa vem de
-    # um disparo externo do workflow_dispatch (guia, seção 10); quando a reserva chega com o dia
-    # já entregue, termina sem gerar nada
+    # horário (em nov-dez/2026, as execuções começaram, em geral, de 6 a 22 h depois). A hora
+    # certa vem de um disparo externo do workflow_dispatch (guia, seção 10). A reserva que chega
+    # com o dia já entregue termina sem gerar nada; a que começa antes das 06:40 é a de ontem
+    # (passo "Dia da reserva")
     - cron: "40 9 * * *"
   workflow_dispatch:       # também o disparo externo, no horário
     inputs:
@@ -23,6 +24,19 @@ jobs:
       HF_HOME: .cache/huggingface
       FIATLUX_ESTADO: estado/estado.sqlite
     steps:
+      # primeiro passo, para valer a hora em que a execução começou: antes das 06:40, ela é o
+      # agendamento de ontem, atrasado, e prepara ontem (se ontem já saiu, termina sem gerar).
+      # Antes, gerava hoje de madrugada e ontem ficava sem mensagem (01/12 e 14/12/2026)
+      - name: Dia da reserva
+        id: dia
+        if: github.event_name == 'schedule'
+        run: |
+          agora=$(TZ=America/Fortaleza date +%H%M)
+          if (( 10#$agora < 640 )); then
+            ontem=$(TZ=America/Fortaleza date -d yesterday +%F)
+            echo "::notice::reserva de ontem, começou às ${agora:0:2}:${agora:2:2}: Palavra de $ontem"
+            echo "data=$ontem" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
         with:
@@ -41,8 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Palavra do Dia
-        run: uv run fiatlux --json-logs palavra diaria ${{ inputs.data && format('--data {0}', inputs.data) || '' }} --quieto
+        run: uv run fiatlux --json-logs palavra diaria ${DATA:+--data "$DATA"} --quieto
         env:
+          DATA: ${{ inputs.data || steps.dia.outputs.data }}   # vazia: hoje
           # servidor de LLM: URL e chave nos secrets; modelos (opcionais) nas variables
           FIATLUX_LLM_URL: ${{ secrets.FIATLUX_LLM_URL }}
           FIATLUX_LLM_CHAVE: ${{ secrets.FIATLUX_LLM_CHAVE }}
@@ -69,4 +84,6 @@ jobs:
           TELEGRAM_CHAT_IDS: ${{ secrets.TELEGRAM_CHAT_IDS }}
       - name: Persistir estado e saidas/
         if: always()
-        run: uv run fiatlux estado commitar --mensagem "diária ${{ inputs.data || 'agendada' }}"
+        run: uv run fiatlux estado commitar --mensagem "diária ${DATA:-agendada}"
+        env:
+          DATA: ${{ inputs.data || steps.dia.outputs.data }}
