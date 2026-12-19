@@ -57,6 +57,8 @@ TEMPOS = {
     "pascoa": "Tempo Pascal",
 }
 FAIXAS = {"calmo": "calmo", "atencao": "atenção", "tensao": "tensão", "crise": "crise"}
+# a passagem cujo texto a mensagem não pode exibir (ADR-013) sai só com a referência
+NOTA_SO_REFERENCIA = "texto não reproduzido aqui; leia na sua Bíblia"
 
 
 def _compactar(md: str) -> str:
@@ -80,7 +82,10 @@ def data_extenso(d: dt.date) -> str:
 
 
 def citacao_inline(c: Candidato, max_palavras: int = 22) -> str:
-    """Citação curta dentro da reflexão (o texto completo já aparece em destaque)."""
+    """Citação curta dentro da reflexão (o texto completo já aparece em destaque); da passagem
+    sem texto exibível, só a referência."""
+    if not c.exibir_texto:
+        return c.rotulo()
     texto = c.texto.strip()
     palavras = texto.split()
     if len(palavras) > max_palavras:
@@ -121,17 +126,76 @@ def substituir(texto: str, escolha: Escolha) -> str:
     )
 
 
-def _passagem(c: Candidato, rotulo_deutero: str | None) -> dict[str, Any]:
+def passagem_da_mensagem(c: Candidato, rotulo_deutero: str | None) -> dict[str, Any]:
+    """A passagem para o template; sem texto exibível, só a referência e a nota."""
     return {
         "ref": c.rotulo(),
-        "traducao": TRADUCOES[c.traducao].sigla,
-        "texto": c.texto,
+        "traducao": TRADUCOES[c.traducao].sigla if c.exibir_texto else None,
+        "texto": c.texto if c.exibir_texto else None,
         "rotulo_deutero": rotulo_deutero if (c.deutero and rotulo_deutero) else None,
     }
 
 
 def atribuicao(traducoes: set[str]) -> str:
     return " · ".join(str(TRADUCOES[t].atribuicao or TRADUCOES[t].nome) for t in sorted(traducoes))
+
+
+def traducoes_exibidas(passagens: list[Candidato], evangelho: dict[str, Any] | None) -> set[str]:
+    """As traduções cujo texto aparece na mensagem (a da passagem só com referência, não)."""
+    usadas = {c.traducao for c in passagens if c.exibir_texto}
+    if evangelho and evangelho.get("id_traducao"):
+        usadas.add(evangelho["id_traducao"])
+    return usadas
+
+
+def link_leituras(ctx: ContextoDoDia) -> str | None:
+    """O link das leituras na íntegra, quando a mensagem não exibe o texto do lecionário."""
+    pol = ctx.exibicao
+    return None if pol.exibir_texto_liturgia else pol.link_leituras
+
+
+def evangelho_da_mensagem(ctx: ContextoDoDia) -> dict[str, Any] | None:
+    """O Evangelho do dia como a mensagem pode exibi-lo (ADR-013): o texto do lecionário só com
+    licença; sem ela, o mesmo Evangelho na BLIVRE e o link das leituras na íntegra (sem a
+    BLIVRE, só a referência e o link)."""
+    if not ctx.evangelho_ref:
+        return None
+    texto: str | None = None
+    id_traducao: str | None = None
+    if ctx.exibicao.exibir_texto_liturgia:
+        texto = formatar_leitura(ctx.evangelho_texto)
+    elif ctx.evangelho_exibido:
+        texto, id_traducao = ctx.evangelho_exibido, "blivre"
+    return {
+        "referencia": ctx.evangelho_ref,
+        "texto": texto,
+        "traducao": TRADUCOES[id_traducao].sigla if id_traducao else None,
+        "id_traducao": id_traducao,
+        "link": link_leituras(ctx),
+    }
+
+
+def creditos_leituras(ctx: ContextoDoDia) -> str:
+    if ctx.exibicao.exibir_texto_liturgia:
+        return "Leituras: Liturgia Diária"
+    return "Referências das leituras: Liturgia Diária"
+
+
+def linha_liturgica(ctx: ContextoDoDia) -> dict[str, Any]:
+    """O cabeçalho litúrgico do perfil: completo (celebração, tempo, cor e ciclos) ou só o
+    tempo e a semana (perfis evangélico e ecumênico, ADR-013)."""
+    lit = ctx.liturgia
+    return {
+        "completa": ctx.perfil.linha_liturgica != "tempo",
+        "celebracao": lit.celebracao if lit else "",
+        "tempo": TEMPOS.get(ctx.tempo, ctx.tempo),
+        "semana": lit.semana
+        if lit and lit.tempo in {"comum", "advento", "quaresma", "pascoa"}
+        else None,
+        "cor": (lit.cor.lower() if lit else ""),
+        "ciclo_dominical": lit.ciclo_dominical if lit else "",
+        "ciclo_ferial": lit.ciclo_ferial if lit else "",
+    }
 
 
 def medidor_do_dia(medicoes: dict[str, Medicao]) -> dict[str, dict[str, str] | None] | None:
@@ -150,42 +214,32 @@ def medidor_do_dia(medicoes: dict[str, Medicao]) -> dict[str, dict[str, str] | N
 def renderizar_diaria(
     ctx: ContextoDoDia, escolha: Escolha, redacao: Redacao, versao: str, regiao: str = "Ceará"
 ) -> str:
-    lit = ctx.liturgia
-    m = ctx.medicoes
     passagens = [escolha.principal, *escolha.complementares]
+    evangelho = evangelho_da_mensagem(ctx)
     noticias_gdelt = False
     return _compactar(
         _ENV.get_template("diaria.md.j2").render(
             data_extenso=data_extenso(ctx.data),
-            celebracao=lit.celebracao if lit else "",
-            tempo=TEMPOS.get(ctx.tempo, ctx.tempo),
-            semana=lit.semana
-            if lit and lit.tempo in {"comum", "advento", "quaresma", "pascoa"}
-            else None,
-            cor=(lit.cor.lower() if lit else ""),
-            ciclo_dominical=lit.ciclo_dominical if lit else "",
-            ciclo_ferial=lit.ciclo_ferial if lit else "",
-            medidor=medidor_do_dia(m),
+            liturgia=linha_liturgica(ctx),
+            medidor=medidor_do_dia(ctx.medicoes),
             calibrando=ctx.calibrando,
             regiao=regiao,
             olhar_sobre_o_dia=substituir(redacao.olhar_sobre_o_dia, escolha),
             links=[{"dominio": d, "url": u} for d, u in ctx.links[:3]],
-            evangelho={
-                "referencia": ctx.evangelho_ref,
-                "texto": formatar_leitura(ctx.evangelho_texto),
-            }
-            if ctx.evangelho_ref
-            else None,
+            evangelho=evangelho,
             rotulo_evangelho=ctx.perfil.rotulo_evangelho,
-            p1=_passagem(escolha.principal, ctx.perfil.rotulo_deutero),
+            p1=passagem_da_mensagem(escolha.principal, ctx.perfil.rotulo_deutero),
             reflexao=substituir(paragrafar(redacao.reflexao), escolha),
             ensinamento=substituir(redacao.ensinamento, escolha),
             gesto=substituir(redacao.gesto, escolha),
             oracao=substituir(redacao.oracao, escolha),
             complementares=[
-                _passagem(c, ctx.perfil.rotulo_deutero) for c in escolha.complementares[:2]
+                passagem_da_mensagem(c, ctx.perfil.rotulo_deutero)
+                for c in escolha.complementares[:2]
             ],
-            atribuicao=atribuicao({c.traducao for c in passagens}),
+            nota_so_referencia=NOTA_SO_REFERENCIA,
+            atribuicao=atribuicao(traducoes_exibidas(passagens, evangelho)),
+            creditos_leituras=creditos_leituras(ctx),
             creditos_noticias=(
                 "The GDELT Project e fontes indicadas"
                 if noticias_gdelt
@@ -201,22 +255,19 @@ def renderizar_diaria(
 def renderizar_fallback(
     ctx: ContextoDoDia, passagem: Candidato | None, motivo: str, oracao: str, versao: str
 ) -> str:
-    lit = ctx.liturgia
+    evangelho = evangelho_da_mensagem(ctx)
     return _compactar(
         _ENV.get_template("fallback.md.j2").render(
             data_extenso=data_extenso(ctx.data),
-            celebracao=lit.celebracao if lit else "",
-            tempo=TEMPOS.get(ctx.tempo, ctx.tempo),
-            cor=(lit.cor.lower() if lit else ""),
-            evangelho={
-                "referencia": ctx.evangelho_ref,
-                "texto": formatar_leitura(ctx.evangelho_texto),
-            }
-            if ctx.evangelho_ref and ctx.evangelho_texto
-            else None,
+            liturgia=linha_liturgica(ctx),
+            evangelho=evangelho,
             rotulo_evangelho=ctx.perfil.rotulo_evangelho,
-            passagem=_passagem(passagem, ctx.perfil.rotulo_deutero) if passagem else None,
-            atribuicao=atribuicao({passagem.traducao}) if passagem else None,
+            passagem=passagem_da_mensagem(passagem, ctx.perfil.rotulo_deutero)
+            if passagem
+            else None,
+            nota_so_referencia=NOTA_SO_REFERENCIA,
+            atribuicao=atribuicao(traducoes_exibidas([passagem] if passagem else [], evangelho)),
+            creditos_leituras=creditos_leituras(ctx),
             oracao=oracao,
             motivo=motivo,
             versao=versao,

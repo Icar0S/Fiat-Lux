@@ -119,11 +119,71 @@ def test_semana_do_agendamento_atrasado_para_o_domingo():
     assert _sabado(dt.date(2026, 12, 14)) == dt.date(2026, 12, 19)  # segunda: a semana 51
 
 
+def _semanal(**mudancas: object) -> str:
+    dados: dict[str, object] = {
+        "semana": "46/2026",
+        "data_extenso": "domingo, 15 de novembro de 2026",
+        "linha_completa": True,
+        "celebracao": "33º Domingo do Tempo Comum",
+        "tempo": "Tempo Comum",
+        "ciclo": "A",
+        "frase": "Uma semana de esperança.",
+        "tendencia": None,
+        "medidor": None,
+        "grafico": None,
+        "temas": [],
+        "evangelho": {
+            "referencia": "Mt 25,14-30",
+            "resumo": "Parábola dos talentos.",
+            "link": None,
+        },
+        "p1": {"ref": "Mt 25,21", "traducao": "BLIVRE", "texto": "Muito bem, servo bom e fiel."},
+        "nota_so_referencia": "texto não reproduzido aqui; leia na sua Bíblia",
+        "reflexao": "Reflexão.",
+        "ensinamento": "Ensinamento.",
+        "gesto": "Gesto.",
+        "oracao": "Oração.",
+        "plano": [],
+        "perguntas": [],
+        "atribuicao": "Bíblia Livre",
+        "creditos_leituras": "Referências das leituras: Liturgia Diária",
+        "versao": "0.1.0",
+    }
+    dados.update(mudancas)
+    return renderizar("semanal.md.j2", **dados)
+
+
+def test_template_semanal_cabecalho_do_perfil_e_link_das_leituras():
+    """ADR-013: o perfil evangélico e o ecumênico não recebem a celebração (santos, memórias);
+    sem o texto do lecionário, a mensagem traz o link das leituras na íntegra."""
+    catolico = _semanal().splitlines()
+    assert (
+        "Preparando **33º Domingo do Tempo Comum** (domingo, 15 de novembro de 2026) · "
+        "Tempo Comum · Ano A"
+    ) in catolico
+    tempo = _semanal(
+        linha_completa=False,
+        evangelho={
+            "referencia": "Mt 25,14-30",
+            "resumo": None,
+            "link": "https://www.cnbb.org.br/liturgia-diaria/",
+        },
+    )
+    assert "Preparando **domingo, 15 de novembro de 2026** · Tempo Comum" in tempo.splitlines()
+    assert "Domingo do Tempo Comum" not in tempo
+    assert "[Leituras do domingo na íntegra](https://www.cnbb.org.br/liturgia-diaria/)" in tempo
+    assert "> Muito bem, servo bom e fiel." in tempo
+    so_ref = _semanal(p1={"ref": "Eclo 2,1-6", "traducao": None, "texto": None})
+    assert "## A Palavra da Semana — Eclo 2,1-6" in so_ref.splitlines()
+    assert "*texto não reproduzido aqui; leia na sua Bíblia*" in so_ref
+
+
 def test_template_semanal_listas_em_linhas_proprias():
     md = renderizar(
         "semanal.md.j2",
         semana="46/2026",
         data_extenso="domingo, 15 de novembro de 2026",
+        linha_completa=True,
         celebracao="33º Domingo do Tempo Comum",
         tempo="Tempo Comum",
         ciclo="A",
@@ -132,8 +192,9 @@ def test_template_semanal_listas_em_linhas_proprias():
         medidor={"composto": {"indice": "38", "faixa": "atenção"}},
         grafico=None,
         temas=[{"rotulo": "Vida da Igreja", "dias": 2}, {"rotulo": "Saúde e doença", "dias": 1}],
-        evangelho={"referencia": "Mt 25,14-30", "resumo": "Parábola dos talentos."},
+        evangelho={"referencia": "Mt 25,14-30", "resumo": "Parábola dos talentos.", "link": None},
         p1={"ref": "Mt 25,21", "traducao": "MS", "texto": "Muito bem, servo bom e fiel."},
+        nota_so_referencia="texto não reproduzido aqui; leia na sua Bíblia",
         reflexao="Reflexão.",
         ensinamento="Ensinamento.",
         gesto="Gesto.",
@@ -156,6 +217,7 @@ def test_template_semanal_listas_em_linhas_proprias():
         ],
         perguntas=["Primeira?", "Segunda?"],
         atribuicao="Matos Soares",
+        creditos_leituras="Leituras: Liturgia Diária",
         versao="0.1.0",
     )
     linhas = md.splitlines()

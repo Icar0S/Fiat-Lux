@@ -4,8 +4,10 @@ O LLM recebe 12 candidatos com id, referência e texto, e devolve ids. Modelos p
 devolvem a referência ("Lc 17,16") ou o texto do candidato no lugar do id: isso vale como o
 candidato correspondente (`resolver_id`), e só candidato da lista vale. Validação: ids do
 conjunto, principal ≠ complementares, regra de perfil e, de preferência, uma complementar de
-outro testamento. Resposta inválida ⇒ nova tentativa com o erro explicado; segunda falha ⇒
-seleção determinística pelo escore S (direto, se o provedor estiver fora: `ErroPermanente`).
+outro testamento. A principal precisa de texto exibível: o candidato `so_referencia` (sem
+licença para exibir o texto, ADR-013) só vale como complementar. Resposta inválida ⇒ nova
+tentativa com o erro explicado; segunda falha ⇒ seleção determinística pelo escore S (direto, se
+o provedor estiver fora: `ErroPermanente`).
 """
 
 from __future__ import annotations
@@ -125,13 +127,19 @@ def validar(s: Selecao, mapa: dict[str, Candidato], perfil_evangelico: bool) -> 
         erros.append("principal e complementares devem ser todas diferentes")
     if perfil_evangelico and any(mapa[x].deutero for x in [s.principal, *comp] if x in mapa):
         erros.append("deuterocanônico não é permitido no perfil evangélico")
+    if s.principal in mapa and not mapa[s.principal].exibir_texto:
+        erros.append(
+            f"a principal {s.principal} tem so_referencia (o texto dela não é exibido): escolha "
+            "outra principal; esta pode ser complementar"
+        )
     return erros
 
 
 def deterministica(cands: list[Candidato], motivo: str) -> Escolha:
     ordem = sorted(cands, key=lambda c: -c.escores.get("S", 0.0))
-    principal = ordem[0]
-    resto = ordem[1:]
+    # a principal é citada em destaque: precisa de texto exibível (ADR-013)
+    principal = next((c for c in ordem if c.exibir_texto), ordem[0])
+    resto = [c for c in ordem if c is not principal]
     outro_testamento = next((c for c in resto if c.testamento != principal.testamento), None)
     comp = [c for c in resto if c.livro != principal.livro][:2] or resto[:2]
     if outro_testamento is not None and outro_testamento not in comp:
@@ -169,6 +177,7 @@ def selecionar(
                 "livro": c.livro,
                 "testamento": c.testamento,
                 "deuterocanonico": c.deutero,
+                **({"so_referencia": True} if not c.exibir_texto else {}),
                 "texto": c.texto,
                 **(
                     {"contexto": " ".join(c.contexto.split()[:150])}

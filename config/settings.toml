@@ -112,6 +112,15 @@ email = true
 horario_limite = "06:30"
 limite_telegram = 4096
 
+[licencas]
+# Plano §13.3 e §13.4 (ADR-013): com o projeto público, a mensagem não exibe o texto da Matos
+# Soares (licença a confirmar; domínio público previsto para 01/01/2028) nem o do lecionário,
+# que é da CNBB. As passagens da MS saem na BLIVRE (deuterocanônico, só com a referência), e o
+# Evangelho do dia sai na BLIVRE, com o link das leituras na íntegra.
+exibir_ms = false
+exibir_texto_liturgia = false
+link_leituras = "https://www.cnbb.org.br/liturgia-diaria/"
+
 [custos]
 custo_max_mensal_usd = 10.0
 # US$ por milhão de tokens, por modelo; vazio = custo zero (servidor local). Só faz sentido

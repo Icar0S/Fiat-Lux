@@ -1,4 +1,10 @@
-# Perfis (plano §8.5.6): cânon, tradução e rótulos.
+# Perfis (plano §8.5.6 e ADR-013): cânon, tradução e rótulos, e o que muda no texto de cada
+# tradição.
+# - linha_liturgica: "completa" (celebração, tempo, cor e ciclos) ou "tempo" (só o tempo e a semana)
+# - celebracao_na_redacao: a redação recebe a celebração do dia (santos, memórias)
+# - instrucoes: vão para a redação ("Perfil dos leitores: …")
+# - termos_vetados: a V7 reprova a redação que os usa (sem acentos nem maiúsculas, palavra inteira)
+# - oracao_fim: fecho da oração da mensagem de contingência
 catolico:
   traducao: ms
   traducao_deutero: ms
@@ -6,6 +12,11 @@ catolico:
   deuterocanonicos: normais
   rotulo_deutero: null
   rotulo_evangelho: "Evangelho do dia"
+  linha_liturgica: completa
+  celebracao_na_redacao: true
+  instrucoes: null
+  termos_vetados: []
+  oracao_fim: "Por Cristo, nosso Senhor. Amém."
 evangelico:
   traducao: blivre
   traducao_deutero: null
@@ -13,6 +24,26 @@ evangelico:
   deuterocanonicos: excluidos
   rotulo_deutero: null
   rotulo_evangelho: "Leitura do lecionário"
+  linha_liturgica: tempo
+  celebracao_na_redacao: false
+  instrucoes: >-
+    os leitores são cristãos evangélicos. Centre a mensagem no texto bíblico e em Jesus Cristo.
+    Não mencione santos, a intercessão de Maria ou dos santos, sacramentos nem devoções
+    católicas; chame a Bíblia de Escritura ou Palavra de Deus. A oração se dirige a Deus, em
+    nome de Jesus.
+  termos_vetados:
+    - nossa senhora
+    - ave-maria
+    - ave maria
+    - maria santissima
+    - mae de deus
+    - rogai por nos
+    - santo do dia
+    - santa do dia
+    - intercessao de maria
+    - intercessao dos santos
+    - purgatorio
+  oracao_fim: "Em nome de Jesus. Amém."
 ecumenico:
   traducao: blivre
   traducao_deutero: ms
@@ -20,3 +51,20 @@ ecumenico:
   deuterocanonicos: rotulados
   rotulo_deutero: "livro deuterocanônico, aceito pela tradição católica"
   rotulo_evangelho: "Evangelho do dia"
+  linha_liturgica: tempo
+  celebracao_na_redacao: false
+  instrucoes: >-
+    os leitores são cristãos de várias tradições (católicos, ortodoxos e evangélicos). Use a
+    linguagem que essas tradições partilham. Não trate de santos, de devoções marianas nem de
+    práticas próprias de uma só igreja, e não compare nem julgue as tradições.
+  termos_vetados:
+    - nossa senhora
+    - ave-maria
+    - ave maria
+    - maria santissima
+    - rogai por nos
+    - santo do dia
+    - santa do dia
+    - intercessao dos santos
+    - purgatorio
+  oracao_fim: "Por Jesus Cristo, nosso Senhor. Amém."

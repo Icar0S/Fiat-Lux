@@ -38,6 +38,8 @@ class Candidato:
     escores: dict[str, float] = field(default_factory=dict)
     vetor: NDArray[np.float32] | None = None
     contexto: str = ""  # perícope inteira (o LLM julga o sentido no contexto)
+    # False: a mensagem mostra só a referência (tradução sem licença para exibir, ADR-013)
+    exibir_texto: bool = True
 
     @property
     def deutero(self) -> bool:

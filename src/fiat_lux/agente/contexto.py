@@ -15,13 +15,26 @@ from fiat_lux.pastoral import Perfil
 
 
 @dataclass(slots=True)
+class PoliticaExibicao:
+    """O que a mensagem pode exibir (plano §13.3 e §13.4, ADR-013). O padrão é o da versão
+    pública: as passagens da Matos Soares saem na BLIVRE e o Evangelho do dia, que é texto da
+    CNBB, sai na BLIVRE com o link das leituras."""
+
+    exibir_ms: bool = False
+    exibir_texto_liturgia: bool = False
+    link_leituras: str | None = None
+
+
+@dataclass(slots=True)
 class ContextoDoDia:
     data: dt.date
     liturgia: DiaLiturgico | None
     perfil: Perfil
     evangelho_ref: str | None = None
-    evangelho_texto: str | None = None
+    evangelho_texto: str | None = None  # o da API (CNBB): uso interno, salvo com licença
     evangelho_resumo: str | None = None
+    evangelho_exibido: str | None = None  # o mesmo Evangelho na BLIVRE, numerado
+    exibicao: PoliticaExibicao = field(default_factory=PoliticaExibicao)
     medicoes: dict[str, Medicao] = field(default_factory=dict)
     temas: list[TemaDoDia] = field(default_factory=list)
     evento_dominante: TemaDoDia | None = None

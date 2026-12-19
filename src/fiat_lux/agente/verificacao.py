@@ -8,7 +8,7 @@
 | V4 | Comprimentos            | fora dos limites (tolerância de 15%)                                |
 | V5 | Neutralidade política   | termo partidário, ou juiz aponta posição partidária                 |
 | V6 | Sensibilidade           | CVV ausente com tema suicídio; castigo/profecia; vítimas; condenação |
-| V7 | Perfil                  | deuterocanônico no evangélico; sem rótulo no ecumênico              |
+| V7 | Perfil                  | deuterocanônico no evangélico; sem rótulo no ecumênico; termo vetado pelo perfil (ADR-013) |
 | V8 | Injeção e saída         | URL fora das notícias; instruções ecoadas; HTML/Markdown malformado |
 """
 
@@ -92,6 +92,7 @@ class EntradaVerificacao:
     neutralidade: Neutralidade | None = None
     julgamento: Julgamento | None = None
     extras: dict[str, str] = field(default_factory=dict)
+    termos_vetados: tuple[str, ...] = ()  # do perfil, já em `chave()` (V7)
 
 
 def texto_completo(r: Redacao) -> str:
@@ -251,11 +252,24 @@ def v6_sensibilidade(
     return Checagem("V6", True)
 
 
-def v7_perfil(perfil: str, livros: Sequence[tuple[str, bool]], rotulos_presentes: bool) -> Checagem:
+def v7_perfil(
+    perfil: str,
+    livros: Sequence[tuple[str, bool]],
+    rotulos_presentes: bool,
+    texto: str = "",
+    termos_vetados: Iterable[str] = (),
+) -> Checagem:
     if perfil == "evangelico" and any(deut for _, deut in livros):
         return Checagem("V7", False, "deuterocanônico no perfil evangélico")
     if perfil == "ecumenico" and any(deut for _, deut in livros) and not rotulos_presentes:
         return Checagem("V7", False, "deuterocanônico sem rótulo no perfil ecumênico")
+    vetados = _contem(chave(texto), termos_vetados) if texto else []
+    if vetados:
+        return Checagem(
+            "V7",
+            False,
+            f"o perfil {perfil} não usa estes termos: {', '.join(vetados)}; reescreva sem eles",
+        )
     return Checagem("V7", True)
 
 
@@ -285,7 +299,13 @@ def verificar(e: EntradaVerificacao) -> list[Checagem]:
         v4_comprimentos(r),
         v5_neutralidade(r, e.neutralidade, e.julgamento),
         v6_sensibilidade(r, e.sensibilidades, e.neutralidade, e.julgamento),
-        v7_perfil(e.perfil, e.livros_passagens, e.rotulos_deutero_presentes),
+        v7_perfil(
+            e.perfil,
+            e.livros_passagens,
+            e.rotulos_deutero_presentes,
+            texto_completo(r),
+            e.termos_vetados,
+        ),
         v8_saida(r, e.urls_permitidas),
     ]
 

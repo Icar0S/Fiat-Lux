@@ -307,6 +307,32 @@ class Repositorio:
         v = self.versiculo(traducao, livro, cap, vers)
         return v.ref_canonica if v else None
 
+    @cached_property
+    def _faixas_eng(self) -> dict[str, str]:
+        """Versículo da MS → último versículo eng que ele cobre, quando cobre mais de um."""
+        rows = self.con.execute(
+            "SELECT ref_origem, ref_destino_fim FROM mapa_versificacao"
+            " WHERE esquema_origem='ms-vulg' AND ref_destino_fim IS NOT NULL"
+        )
+        return {str(o): str(f) for o, f in rows}
+
+    def refs_eng(self, v: Versiculo) -> list[str]:
+        """As referências eng (o esquema da BLIVRE) do texto de `v`: a canônica, mais as que o
+        mapa de versificação e a fusão de versículos (`fim_fundido`) juntam a ela. Vazia se `v`
+        não tem correspondente no esquema eng."""
+        if not v.ref_canonica:
+            return []
+        livro, cap, vers = _chave_ref(v.ref_canonica)
+        fim = vers
+        faixa = self._faixas_eng.get(v.ref) if v.traducao != "blivre" else None
+        if faixa:
+            livro_f, cap_f, vers_f = _chave_ref(faixa)
+            if (livro_f, cap_f) == (livro, cap):
+                fim = max(fim, vers_f)
+        if v.fim_fundido:
+            fim = max(fim, vers + v.fim_fundido - v.versiculo)
+        return [f"{livro}.{cap}.{n}" for n in range(vers, fim + 1)]
+
     # ------------------------------------------------------------------ busca e grafo
 
     def buscar_texto(

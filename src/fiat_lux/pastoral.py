@@ -34,6 +34,11 @@ class Perfil:
     deuterocanonicos: str  # normais | excluidos | rotulados
     rotulo_deutero: str | None
     rotulo_evangelho: str
+    linha_liturgica: str = "completa"  # completa | tempo
+    celebracao_na_redacao: bool = True
+    instrucoes: str | None = None  # para a redação (ADR-013)
+    termos_vetados: tuple[str, ...] = ()  # já em `chave()`; a V7 reprova
+    oracao_fim: str | None = None  # fecho da oração de contingência
 
     @property
     def inclui_deutero(self) -> bool:
@@ -92,6 +97,11 @@ def perfis(base: Path | None = None) -> dict[str, Perfil]:
             deuterocanonicos=str(p["deuterocanonicos"]),
             rotulo_deutero=p.get("rotulo_deutero"),
             rotulo_evangelho=str(p.get("rotulo_evangelho", "Evangelho do dia")),
+            linha_liturgica=str(p.get("linha_liturgica") or "completa"),
+            celebracao_na_redacao=bool(p.get("celebracao_na_redacao", True)),
+            instrucoes=p.get("instrucoes"),
+            termos_vetados=tuple(dict.fromkeys(chave(x) for x in (p.get("termos_vetados") or []))),
+            oracao_fim=p.get("oracao_fim"),
         )
         for nome, p in _yaml("perfis.yaml", base).items()
     }

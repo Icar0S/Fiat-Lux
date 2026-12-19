@@ -199,6 +199,15 @@ class Entrega(BaseModel):
     limite_telegram: int = 4096
 
 
+class Licencas(BaseModel):
+    """O que a mensagem pode exibir (plano §13.3 e §13.4, ADR-013). O padrão é o da versão
+    pública: sem o texto da Matos Soares (licença a confirmar) e sem o do lecionário (CNBB)."""
+
+    exibir_ms: bool = False
+    exibir_texto_liturgia: bool = False
+    link_leituras: str = "https://www.cnbb.org.br/liturgia-diaria/"
+
+
 class Preco(BaseModel):
     entrada: float
     saida: float
@@ -225,6 +234,7 @@ class Settings(BaseSettings):
     medidor: Medidor = Field(default_factory=Medidor)
     noticias: Noticias = Field(default_factory=Noticias)
     entrega: Entrega = Field(default_factory=Entrega)
+    licencas: Licencas = Field(default_factory=Licencas)
     custos: Custos = Field(default_factory=Custos)
 
     # Atalhos planos vindos do ambiente (plano Apêndice D).

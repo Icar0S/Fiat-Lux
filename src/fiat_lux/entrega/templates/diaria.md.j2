@@ -2,7 +2,11 @@
     sem elas, a reflexão seria absorvida pelo bloco de citação. -#}
 # Palavra do Dia — {{ data_extenso }}
 
-**{{ celebracao }}** · {{ tempo }}{% if semana %} ({{ semana }}ª semana){% endif %} · cor {{ cor }} · Ano {{ ciclo_dominical }} / {{ ciclo_ferial }}
+{% if liturgia.completa -%}
+{% if liturgia.celebracao %}**{{ liturgia.celebracao }}** · {% endif %}{{ liturgia.tempo }}{% if liturgia.semana %} ({{ liturgia.semana }}ª semana){% endif %}{% if liturgia.cor %} · cor {{ liturgia.cor }}{% endif %}{% if liturgia.ciclo_dominical %} · Ano {{ liturgia.ciclo_dominical }} / {{ liturgia.ciclo_ferial }}{% endif %}
+{%- else -%}
+**{{ liturgia.tempo }}**{% if liturgia.semana %} · {{ liturgia.semana }}ª semana{% endif %}
+{%- endif %}
 
 ## Como está o mundo hoje
 
@@ -19,14 +23,20 @@ Fontes: {% for l in links %}[{{ l.dominio }}]({{ l.url }}){% if not loop.last %}
 {% endif %}
 {% if evangelho %}
 
-## {{ rotulo_evangelho }} — {{ evangelho.referencia }}
+## {{ rotulo_evangelho }} — {{ evangelho.referencia }}{% if evangelho.traducao %} ({{ evangelho.traducao }}){% endif %}
+{% if evangelho.texto %}
 
 {{ evangelho.texto }}
 {% endif %}
+{% if evangelho.link %}
 
-## A Palavra para hoje — {{ p1.ref }} ({{ p1.traducao }})
+[Leituras do dia na íntegra]({{ evangelho.link }})
+{% endif %}
+{% endif %}
 
-> {{ p1.texto }}{% if p1.rotulo_deutero %} *({{ p1.rotulo_deutero }})*{% endif %}
+## A Palavra para hoje — {{ p1.ref }}{% if p1.traducao %} ({{ p1.traducao }}){% endif %}
+
+{% if p1.texto %}> {{ p1.texto }}{% else %}*{{ nota_so_referencia }}*{% endif %}{% if p1.rotulo_deutero %} *({{ p1.rotulo_deutero }})*{% endif %}
 
 {{ reflexao }}
 
@@ -41,9 +51,9 @@ Fontes: {% for l in links %}[{{ l.dominio }}]({{ l.url }}){% if not loop.last %}
 ## Para aprofundar
 
 {% for c in complementares -%}
-- **{{ c.ref }}** ({{ c.traducao }}){% if c.rotulo_deutero %} *({{ c.rotulo_deutero }})*{% endif %} — {{ c.texto }}
+- **{{ c.ref }}**{% if c.traducao %} ({{ c.traducao }}){% endif %}{% if c.rotulo_deutero %} *({{ c.rotulo_deutero }})*{% endif %} — {% if c.texto %}{{ c.texto }}{% else %}*{{ nota_so_referencia }}*{% endif %}
 {% endfor %}
 
 ---
 
-<sub>Texto bíblico: {{ atribuicao }} · Leituras: Liturgia Diária{% if creditos_noticias %} · Notícias: {{ creditos_noticias }}{% endif %} · O índice de tensão é um sinal automático, não uma verdade · Fiat Lux v{{ versao }}</sub>
+<sub>{% if atribuicao %}Texto bíblico: {{ atribuicao }} · {% endif %}{{ creditos_leituras }}{% if creditos_noticias %} · Notícias: {{ creditos_noticias }}{% endif %} · O índice de tensão é um sinal automático, não uma verdade · Fiat Lux v{{ versao }}</sub>

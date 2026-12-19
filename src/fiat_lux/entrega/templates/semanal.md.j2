@@ -1,6 +1,10 @@
 # Palavra da Semana — semana {{ semana }}
 
+{% if linha_completa -%}
 Preparando **{{ celebracao }}** ({{ data_extenso }}) · {{ tempo }} · Ano {{ ciclo }}
+{%- else -%}
+Preparando **{{ data_extenso }}** · {{ tempo }}
+{%- endif %}
 
 ## A semana em uma frase
 
@@ -28,11 +32,15 @@ Temas que voltaram ao longo dos dias:
 
 {{ evangelho.resumo }}
 {% endif %}
+{% if evangelho.link %}
+
+[Leituras do domingo na íntegra]({{ evangelho.link }})
+{% endif %}
 {% endif %}
 
-## A Palavra da Semana — {{ p1.ref }} ({{ p1.traducao }})
+## A Palavra da Semana — {{ p1.ref }}{% if p1.traducao %} ({{ p1.traducao }}){% endif %}
 
-> {{ p1.texto }}
+{% if p1.texto %}> {{ p1.texto }}{% else %}*{{ nota_so_referencia }}*{% endif %}
 
 {{ reflexao }}
 
@@ -62,4 +70,4 @@ Temas que voltaram ao longo dos dias:
 
 ---
 
-<sub>Texto bíblico: {{ atribuicao }} · Leituras: Liturgia Diária · O índice de tensão é um sinal automático (léxico e tradução de máquina), não uma verdade · Fiat Lux v{{ versao }}</sub>
+<sub>{% if atribuicao %}Texto bíblico: {{ atribuicao }} · {% endif %}{{ creditos_leituras }} · O índice de tensão é um sinal automático (léxico e tradução de máquina), não uma verdade · Fiat Lux v{{ versao }}</sub>

@@ -1,18 +1,29 @@
 # Palavra do Dia — {{ data_extenso }}
 
-**{{ celebracao }}** · {{ tempo }}{% if cor %} · cor {{ cor }}{% endif %}
+{% if liturgia.completa -%}
+{% if liturgia.celebracao %}**{{ liturgia.celebracao }}** · {% endif %}{{ liturgia.tempo }}{% if liturgia.cor %} · cor {{ liturgia.cor }}{% endif %}
+{%- else -%}
+**{{ liturgia.tempo }}**{% if liturgia.semana %} · {{ liturgia.semana }}ª semana{% endif %}
+{%- endif %}
 
 *{{ motivo }}*
 
 {% if evangelho %}
-## {{ rotulo_evangelho }} — {{ evangelho.referencia }}
+## {{ rotulo_evangelho }} — {{ evangelho.referencia }}{% if evangelho.traducao %} ({{ evangelho.traducao }}){% endif %}
 
+{% if evangelho.texto %}
 {{ evangelho.texto }}
 
-{% elif passagem %}
-## A Palavra para hoje — {{ passagem.ref }} ({{ passagem.traducao }})
+{% endif %}
+{% if evangelho.link %}
+[Leituras do dia na íntegra]({{ evangelho.link }})
 
-> {{ passagem.texto }}
+{% endif %}
+{% endif %}
+{% if passagem %}
+## A Palavra para hoje — {{ passagem.ref }}{% if passagem.traducao %} ({{ passagem.traducao }}){% endif %}
+
+{% if passagem.texto %}> {{ passagem.texto }}{% else %}*{{ nota_so_referencia }}*{% endif %}
 
 {% endif %}
 ## Oração
@@ -20,4 +31,4 @@
 {{ oracao }}
 
 ---
-<sub>{% if atribuicao %}Texto bíblico: {{ atribuicao }} · {% endif %}Leituras: Liturgia Diária · Fiat Lux v{{ versao }} (mensagem de contingência)</sub>
+<sub>{% if atribuicao %}Texto bíblico: {{ atribuicao }} · {% endif %}{{ creditos_leituras }} · Fiat Lux v{{ versao }} (mensagem de contingência)</sub>

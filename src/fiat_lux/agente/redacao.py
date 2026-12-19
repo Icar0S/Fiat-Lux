@@ -15,6 +15,7 @@ import re
 from collections.abc import Sequence
 
 from fiat_lux.agente.contexto import ContextoDoDia
+from fiat_lux.agente.exibicao import sem_numeracao
 from fiat_lux.agente.selecao import Escolha
 from fiat_lux.agente.verificacao import (
     LIMITES,
@@ -65,27 +66,43 @@ def _refs_candidato(c: Candidato) -> list[RefPermitida]:
     return saida
 
 
+def _leituras(ctx: ContextoDoDia) -> tuple[list[RefPermitida], list[str]]:
+    """As referências das leituras do dia e, com licença para exibi-los, os textos delas."""
+    refs: list[RefPermitida] = []
+    textos: list[str] = []
+    if ctx.liturgia is None:
+        return refs, textos
+    anteriores: dict[str, list[Referencia]] = {}
+    for lt in ctx.liturgia.leituras:
+        lista = anteriores.setdefault(lt.tipo, [])
+        try:
+            r = parse_com_contexto(lt.referencia, lista)
+        except (ValueError, KeyError):
+            continue
+        lista.append(r)
+        refs += [
+            RefPermitida(iv.livro, iv.cap_ini, iv.vers_ini, iv.vers_fim, iv.cap_fim)
+            for iv in r.intervalos
+        ]
+        if lt.texto and ctx.exibicao.exibir_texto_liturgia:
+            textos.append(lt.texto)
+    return refs, textos
+
+
 def permitidas(ctx: ContextoDoDia, escolha: Escolha) -> tuple[list[RefPermitida], list[str]]:
+    """As referências que a redação pode citar (V2) e os textos que valem como fonte das
+    citações entre aspas (V3): só os que a mensagem pode exibir (ADR-013)."""
     refs: list[RefPermitida] = []
     textos: list[str] = []
     for c in [escolha.principal, *escolha.complementares]:
         refs += _refs_candidato(c)
-        textos += c.textos
-    if ctx.liturgia is not None:
-        anteriores: dict[str, list[Referencia]] = {}
-        for lt in ctx.liturgia.leituras:
-            lista = anteriores.setdefault(lt.tipo, [])
-            try:
-                r = parse_com_contexto(lt.referencia, lista)
-            except (ValueError, KeyError):
-                continue
-            lista.append(r)
-            for iv in r.intervalos:
-                refs.append(
-                    RefPermitida(iv.livro, iv.cap_ini, iv.vers_ini, iv.vers_fim, iv.cap_fim)
-                )
-            if lt.texto:
-                textos.append(lt.texto)
+        if c.exibir_texto:
+            textos += c.textos
+    refs_leituras, textos_leituras = _leituras(ctx)
+    refs += refs_leituras
+    textos += textos_leituras
+    if ctx.evangelho_exibido:
+        textos.append(sem_numeracao(ctx.evangelho_exibido))
     return refs, textos
 
 
@@ -203,6 +220,7 @@ def _passagem(c: Candidato, rotulo_deutero: str | None) -> dict[str, object]:
         "ref": c.rotulo(),
         "texto": c.texto,
         **({"aviso": rotulo_deutero} if c.deutero and rotulo_deutero else {}),
+        **({"so_referencia": True} if not c.exibir_texto else {}),
     }
 
 
@@ -219,7 +237,10 @@ def redigir(
     m = ctx.medicoes.get("composto")
     dados = {
         "data": ctx.data.isoformat(),
-        "celebracao": ctx.liturgia.celebracao if ctx.liturgia else None,
+        # os santos e as memórias do dia são da tradição católica (perfis, ADR-013)
+        "celebracao": ctx.liturgia.celebracao
+        if ctx.liturgia and ctx.perfil.celebracao_na_redacao
+        else None,
         "tempo": ctx.tempo,
         "semana": ctx.liturgia.semana if ctx.liturgia else None,
         "evangelho_ref": ctx.evangelho_ref,
@@ -253,9 +274,10 @@ def redigir(
             + "\n- ".join(revisao)
             + "\n</revisao>"
         )
+    sistema = carregar("redacao", instrucoes_perfil=ctx.perfil.instrucoes).texto
     return chamar(
         llm,
-        Pedido("redacao", modelo, carregar("redacao").texto, usuario, temperatura, 8192),
+        Pedido("redacao", modelo, sistema, usuario, temperatura, 8192),
         Redacao,
         contabilidade,
     )

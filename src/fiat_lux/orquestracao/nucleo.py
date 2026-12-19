@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from fiat_lux.agente import consultas as mod_consultas
+from fiat_lux.agente import exibicao
 from fiat_lux.agente.contexto import ContextoDoDia
 from fiat_lux.agente.montagem import substituir
 from fiat_lux.agente.redacao import (
@@ -137,7 +138,8 @@ def gerar_palavra(
         # neural em CPU) só atrasaria o mesmo fallback
         rast.etapa = "redacao"
         raise bloqueio.copia()
-    cands = recuperar(ctx, dia, r, rast)
+    # a Matos Soares sai na BLIVRE (ou só com a referência) quando não pode ser exibida (ADR-013)
+    cands = exibicao.adaptar(recuperar(ctx, dia, r, rast), r.repo, ctx.exibicao)
     rast.etapa = "selecao"
     escolha = selecionar(
         ctx, cands, r.llm, r.s.llm.modelo_geracao, r.s.llm.temperatura_selecao, r.contab
@@ -187,6 +189,7 @@ def gerar_palavra(
                 or bool(perfil.rotulo_deutero),
                 neutralidade=neutralidade(),
                 julgamento=julg,
+                termos_vetados=perfil.termos_vetados,
             )
         )
         if aprovado(checagens):

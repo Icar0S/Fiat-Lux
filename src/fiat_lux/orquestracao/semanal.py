@@ -9,16 +9,23 @@ from dataclasses import dataclass
 from typing import Any
 
 from fiat_lux.agente import contexto as mod_contexto
+from fiat_lux.agente import exibicao
 from fiat_lux.agente import fallback as mod_fallback
 from fiat_lux.agente import semanal as pecas
+from fiat_lux.agente.contexto import PoliticaExibicao
 from fiat_lux.agente.montagem import (
     FAIXAS,
+    NOTA_SO_REFERENCIA,
     TEMPOS,
     atribuicao,
+    creditos_leituras,
     data_extenso,
+    link_leituras,
     paragrafar,
+    passagem_da_mensagem,
     renderizar,
     substituir,
+    traducoes_exibidas,
 )
 from fiat_lux.agente.verificacao import mencoes_politicas
 from fiat_lux.biblia.modelos import TRADUCOES
@@ -62,11 +69,15 @@ def escolher_leitura(
     perfil: Perfil,
     recursos: Recursos,
     recuperador: Recuperador,
-    usados: set[int],
+    usados: set[str],
     neu: Neutralidade,
+    pol: PoliticaExibicao | None = None,
 ) -> dict[str, Any] | None:
     """Uma passagem para o dia, ligada ao Evangelho daquele dia e a um tema da semana (plano
-    §8.6, item 5): a perícope inteira, fora do próprio Evangelho e sem repetir versículos."""
+    §8.6, item 5): a perícope inteira, fora do próprio Evangelho e sem repetir versículos.
+
+    `usados` são referências canônicas (esquema eng), que não mudam quando a passagem da MS
+    sai na BLIVRE (`pol`, ADR-013)."""
     anc = ancora_do_dia(dia, recursos.vrs, recursos.repo)
     rotulo = pecas.rotulo_publico(rt, neu) if rt else None
     if rt is not None:
@@ -89,7 +100,7 @@ def escolher_leitura(
     cands = [
         c
         for c in recuperador.recuperar(entrada)
-        if not set(c.versiculo_ids) & usados and not set(c.refs_canonicas) & evangelho
+        if not set(c.refs_canonicas) & (usados | evangelho)
     ]
     if not cands:
         return None
@@ -99,7 +110,9 @@ def escolher_leitura(
         completo = recuperador.buscador.candidato(int(melhor.id[2:]))
         if not set(completo.refs_canonicas) & evangelho:
             melhor = completo
-    usados |= set(melhor.versiculo_ids)
+    if pol is not None:
+        melhor = exibicao.adaptar([melhor], recursos.repo, pol)[0]
+    usados |= set(melhor.refs_canonicas)
     ev = dia.evangelho
     return {
         "ref": melhor.rotulo(),
@@ -202,6 +215,8 @@ def executar(
         ctx.evangelho_resumo = mod_contexto.resumir_evangelho(
             ctx.evangelho_texto, llm, s.llm.modelo_classificacao, contab
         )
+        pol = exibicao.politica(s)
+        exibicao.preparar(ctx, pol, repo)
 
         recursos = Recursos(s, estado, llm, contab, repo, buscador, op.usar_rerank)
         palavra = gerar_palavra(ctx, dia_dom, recursos, rast)
@@ -214,7 +229,7 @@ def executar(
                 Pedido(
                     "semanal",
                     s.llm.modelo_geracao,
-                    carregar("semanal").texto,
+                    carregar("semanal", instrucoes_perfil=perfil.instrucoes).texto,
                     embutir(
                         {
                             "temas": [
@@ -246,9 +261,9 @@ def executar(
         rec_plano = Recuperador(buscador, criar_reranker(False, s.rag.modelo_rerank), repo, s.rag)
         plano = []
         usados = {
-            v
+            r
             for c in [palavra.escolha.principal, *palavra.escolha.complementares]
-            for v in c.versiculo_ids
+            for r in c.refs_canonicas
         }
         for i in range(1, 8):
             d = domingo + dt.timedelta(days=i)
@@ -258,7 +273,7 @@ def executar(
                 res.avisos.append(f"liturgia de {d} indisponível para o plano: {e}")
                 dia = svc.obter(d, usar_rede=False)
             rt = recorrentes[(i - 1) % len(recorrentes)] if recorrentes else None
-            item = escolher_leitura(dia, rt, perfil, recursos, rec_plano, usados, neu)
+            item = escolher_leitura(dia, rt, perfil, recursos, rec_plano, usados, neu, pol)
             if item:
                 plano.append(
                     {"dia": f"{DIAS_CURTOS[d.weekday()]} {d.day:02d}/{d.month:02d}", **item}
@@ -271,6 +286,7 @@ def executar(
             "semanal.md.j2",
             semana=f"{num:02d}/{ano}",
             data_extenso=data_extenso(domingo),
+            linha_completa=perfil.linha_liturgica != "tempo",
             celebracao=dia_dom.celebracao,
             tempo=TEMPOS.get(dia_dom.tempo, dia_dom.tempo),
             ciclo=dia_dom.ciclo_dominical,
@@ -283,21 +299,23 @@ def executar(
             temas=[
                 {"rotulo": pecas.rotulo_publico(rt, neu), "dias": rt.dias} for rt in recorrentes
             ],
-            evangelho={"referencia": ctx.evangelho_ref, "resumo": ctx.evangelho_resumo}
+            evangelho={
+                "referencia": ctx.evangelho_ref,
+                "resumo": ctx.evangelho_resumo,
+                "link": link_leituras(ctx),
+            }
             if ctx.evangelho_ref
             else None,
-            p1={
-                "ref": esc.principal.rotulo(),
-                "traducao": TRADUCOES[esc.principal.traducao].sigla,
-                "texto": esc.principal.texto,
-            },
+            p1=passagem_da_mensagem(esc.principal, perfil.rotulo_deutero),
+            nota_so_referencia=NOTA_SO_REFERENCIA,
             reflexao=substituir(paragrafar(palavra.redacao.reflexao), esc),
             ensinamento=substituir(palavra.redacao.ensinamento, esc),
             gesto=substituir(palavra.redacao.gesto, esc),
             oracao=substituir(palavra.redacao.oracao, esc),
             plano=plano,
             perguntas=extras.perguntas[:3],
-            atribuicao=atribuicao({c.traducao for c in [esc.principal, *esc.complementares]}),
+            atribuicao=atribuicao(traducoes_exibidas([esc.principal, *esc.complementares], None)),
+            creditos_leituras=creditos_leituras(ctx),
             versao=s.geral.versao_pipeline,
         )
         res.status = "rascunho"
@@ -308,6 +326,7 @@ def executar(
         aviso_de_falha(res, rast.etapa, ex, "semanal_falhou")
         ctx = ctx or mod_contexto.ContextoDoDia(data=domingo, liturgia=None, perfil=perfil)
         try:
+            exibicao.preparar(ctx, exibicao.politica(s), repo)
             res.markdown = mod_fallback.gerar(
                 ctx,
                 "Não foi possível preparar a Palavra da Semana completa.",

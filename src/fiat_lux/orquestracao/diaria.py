@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from fiat_lux.agente import contexto as mod_contexto
+from fiat_lux.agente import exibicao
 from fiat_lux.agente import fallback as mod_fallback
 from fiat_lux.agente.montagem import renderizar_diaria
 from fiat_lux.agente.selecao import Escolha
@@ -228,6 +229,7 @@ def executar(
         ctx = mod_contexto.montar(
             op.data, perfil, dia, noticias, llm, s.llm.modelo_classificacao, contab
         )
+        exibicao.preparar(ctx, exibicao.politica(s), repo)
         res.avisos += ctx.avisos
 
         palavra = gerar_palavra(
@@ -252,6 +254,7 @@ def executar(
         aviso_de_falha(res, rast.etapa, e, "diaria_falhou")
         ctx = ctx or _contexto_minimo(op.data, perfil, estado)
         try:
+            exibicao.preparar(ctx, exibicao.politica(s), repo)
             res.markdown = mod_fallback.gerar(ctx, motivo, repo, buscador, s.geral.versao_pipeline)
             res.status = "fallback"
         except Exception as e2:
